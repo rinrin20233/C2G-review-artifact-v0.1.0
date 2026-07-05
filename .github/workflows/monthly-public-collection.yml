@@ -1,0 +1,141 @@
+name: Monthly Public Collection
+
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "DatasetOps month, for example 2026-06. Defaults to current UTC month."
+        required: false
+        type: string
+      version:
+        description: "Release version. Defaults to <month>-public-collection with '-' replaced by '.'."
+        required: false
+        type: string
+      materialize_top_n:
+        description: "Number of top legal Zenodo assets to materialize."
+        default: "1"
+        required: false
+        type: string
+      max_download_bytes:
+        description: "Maximum total source bytes to download/materialize."
+        default: "100000000"
+        required: false
+        type: string
+      cellxgene_limit_collections:
+        description: "Maximum CELLxGENE collections to sample."
+        default: "1"
+        required: false
+        type: string
+      cellxgene_limit_datasets:
+        description: "Maximum CELLxGENE datasets to sample."
+        default: "5"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-public-collection
+  cancel-in-progress: false
+
+jobs:
+  build-public-collection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install package and interop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[interop]'
+
+      - name: Resolve monthly release identifiers
+        id: vars
+        env:
+          INPUT_MONTH: ${{ inputs.month }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime, timezone
+          import os
+
+          month = (os.environ.get("INPUT_MONTH") or "").strip() or datetime.now(timezone.utc).strftime("%Y-%m")
+          version = (os.environ.get("INPUT_VERSION") or "").strip() or f"{month.replace('-', '.')}-public-collection"
+          print(f"month={month}")
+          print(f"version={version}")
+          print(f"root=/tmp/bioframe_public_collection_{month.replace('-', '_')}")
+          PY
+
+      - name: Run monthly public collection
+        env:
+          PYTHON_BIN: python
+          MATERIALIZE_TOP_N: ${{ inputs.materialize_top_n || '1' }}
+          MAX_DOWNLOAD_BYTES: ${{ inputs.max_download_bytes || '100000000' }}
+          CELLXGENE_LIMIT_COLLECTIONS: ${{ inputs.cellxgene_limit_collections || '1' }}
+          CELLXGENE_LIMIT_DATASETS: ${{ inputs.cellxgene_limit_datasets || '5' }}
+        run: |
+          bash scripts/run_public_collection_monthly.sh \
+            "${{ steps.vars.outputs.root }}" \
+            "${{ steps.vars.outputs.month }}" \
+            "${{ steps.vars.outputs.version }}"
+
+      - name: Print release summaries
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("${{ steps.vars.outputs.root }}")
+          month = "${{ steps.vars.outputs.month }}"
+          version = "${{ steps.vars.outputs.version }}"
+          paths = [
+              root / "datasetops" / "logs" / month / "monthly_run_summary.json",
+              root / "datasetops" / "releases" / version / "release_summary.json",
+              root / "datasetops" / "releases" / version / "materialization_plan.json",
+              root / "datasetops" / "releases" / version / "bundle_verification.json",
+              root / "datasetops" / "releases" / version / "publication_review_packet.json",
+              root / "datasetops" / "releases" / version / "publication_acceptance_checklist.json",
+              root / "datasetops" / "releases" / version / "publication_lifecycle_audit.json",
+              root / "datasetops" / "releases" / version / "publication_readiness.json",
+              root / "datasetops" / "releases" / version / "public_collection_source_coverage.json",
+              root / "datasetops" / "releases" / version / "public_collection_scope_verification.json",
+              root / "datasetops" / "releases" / version / "public_collection_data_body_manifest.json",
+              root / "datasetops" / "releases" / version / "public_collection_scale_summary.json",
+              root / "public_registry" / f"{version}.release_delta.json",
+              root / "public_registry" / "public_collection_operations_dashboard.json",
+              root / "public_registry" / "public_collection_release_state_audit.json",
+              root / "public_registry" / "public_collection_portal_manifest.json",
+              root / "public_registry" / "public_collection_public_registry_verification.json",
+              root / "public_registry" / f"{version}.monthly_handoff.json",
+              root / "public_registry" / "public_collection_release_history.json",
+          ]
+          for path in paths:
+              print(f"## {path.name}")
+              print(json.dumps(json.loads(path.read_text()), indent=2, sort_keys=True)[:12000])
+          PY
+
+      - name: Upload public collection artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bioframe-public-collection-${{ steps.vars.outputs.version }}
+          path: |
+            ${{ steps.vars.outputs.root }}/config.json
+            ${{ steps.vars.outputs.root }}/run/source_strategy.json
+            ${{ steps.vars.outputs.root }}/run/monthly_release_config_run.json
+            ${{ steps.vars.outputs.root }}/run/monthly_run_summary.json
+            ${{ steps.vars.outputs.root }}/datasetops/logs/${{ steps.vars.outputs.month }}/
+            ${{ steps.vars.outputs.root }}/datasetops/releases/${{ steps.vars.outputs.version }}/
+            ${{ steps.vars.outputs.root }}/public_registry/
+          retention-days: 30

@@ -1,0 +1,4 @@
+sample_id,dataset_id,donor_id,biospecimen_id,section_id,organism,tissue,disease,cancer_type,tumor_site,sample_type,preservation,sex,age,development_stage,spatial_region,notes
+htan_spatial_portal_placeholder,htan_v7_spatial_tumor_atlas,,,,human,multiple tumor sites,cancer,multiple cancer types,20 tumor sites,tumor biospecimens,mixed,,,,,"Portal-level placeholder; watcher should replace with HTAN biospecimen rows."
+htan_single_cell_portal_placeholder,htan_v7_single_cell_tumor_atlas,,,,human,multiple tumor sites,cancer,multiple cancer types,20 tumor sites,tumor biospecimens,mixed,,,,,"Portal-level placeholder; watcher should replace with HTAN biospecimen rows."
+spatialdata_xenium_breast_section_1,spatialdata_xenium_breast_cancer,,,,human,breast,cancer,breast cancer,breast,tissue section,FFPE,,,,,"Dataset-level sample placeholder from SpatialData example docs."

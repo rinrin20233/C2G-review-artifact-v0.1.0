@@ -1,0 +1,472 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      acceptance_spec:
+        description: "Optional path to a delivery_acceptance_spec.json checked into the repo or restored by a prior step."
+        required: false
+        type: string
+      delivery_package:
+        description: "Optional path to a delivery bundle directory, tar.gz archive, acceptance spec, evidence JSON, baseline, release manifest, release index, or complete release archive."
+        required: false
+        type: string
+      evidence_archive:
+        description: "Optional path to a delivery evidence tar.gz archive checked into the repo or restored by a prior step."
+        required: false
+        type: string
+      delivery_source_summary:
+        description: "Optional delivery_summary.json whose local source h5ad should be audited against file metadata."
+        required: false
+        type: string
+      delivery_source_sha256:
+        description: "Compute full source h5ad sha256 during delivery source audit."
+        default: false
+        required: false
+        type: boolean
+      expected_archive_sha256:
+        description: "Optional expected sha256 for evidence_archive."
+        required: false
+        type: string
+      require_package_no_warnings:
+        description: "Fail delivery_package verification when warnings are present."
+        default: false
+        required: false
+        type: boolean
+      baseline_dashboard:
+        description: "Optional delivery_dashboard.json to promote into a drift baseline directory after acceptance."
+        required: false
+        type: string
+      baseline_dir:
+        description: "Optional output directory for promoted delivery baseline artifacts."
+        required: false
+        type: string
+      baseline_acceptance_spec:
+        description: "Optional delivery_acceptance_spec.json to verify before baseline promotion."
+        required: false
+        type: string
+      baseline_replace:
+        description: "Allow baseline promotion to replace an existing baseline_manifest.json."
+        default: false
+        required: false
+        type: boolean
+      baseline_require_no_warnings:
+        description: "Fail baseline promotion when dashboard or acceptance warnings are present."
+        default: false
+        required: false
+        type: boolean
+      drift_baseline_dir:
+        description: "Optional promoted baseline directory for baseline-manifest drift audit."
+        required: false
+        type: string
+      drift_current_dashboard:
+        description: "Optional current delivery_dashboard.json to compare against drift_baseline_dir."
+        required: false
+        type: string
+      release_summary_baseline:
+        description: "Optional baseline delivery_release_summary.json for compact release-summary regression gating."
+        required: false
+        type: string
+      release_summary_current:
+        description: "Optional current delivery_release_summary.json for compact release-summary regression gating."
+        required: false
+        type: string
+      release_summary_require_same_datasets:
+        description: "Fail release-summary comparison when baseline/current dataset ids differ."
+        default: true
+        required: false
+        type: boolean
+      build_release_dir:
+        description: "Optional output directory for a complete build-delivery-release run."
+        required: false
+        type: string
+      build_release_summaries:
+        description: "Optional newline- or comma-separated delivery summary JSON paths for build-delivery-release."
+        required: false
+        type: string
+      build_release_source_audits:
+        description: "Optional newline- or comma-separated delivery source audit JSON paths for build-delivery-release."
+        required: false
+        type: string
+      build_release_discovery_reports:
+        description: "Optional newline- or comma-separated h5ad discovery report JSON paths for build-delivery-release."
+        required: false
+        type: string
+      build_release_id:
+        description: "Optional release id for build-delivery-release."
+        required: false
+        type: string
+      build_release_baseline_dashboard:
+        description: "Optional previous delivery_dashboard.json for build-delivery-release drift audit."
+        required: false
+        type: string
+      build_release_baseline_summary:
+        description: "Optional previous delivery_release_summary.json for build-delivery-release compact summary comparison."
+        required: false
+        type: string
+      build_release_replace:
+        description: "Allow build-delivery-release to replace an existing output directory."
+        default: false
+        required: false
+        type: boolean
+      build_release_require_no_warnings:
+        description: "Fail build-delivery-release when dashboard or acceptance warnings are present."
+        default: false
+        required: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-accept:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install package and interop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[interop]'
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tests
+
+      - name: Run optional delivery acceptance spec
+        env:
+          ACCEPTANCE_SPEC: ${{ inputs.acceptance_spec }}
+        run: |
+          if [ -z "$ACCEPTANCE_SPEC" ]; then
+            echo "No acceptance_spec input supplied; skipping delivery acceptance."
+            exit 0
+          fi
+          if [ ! -f "$ACCEPTANCE_SPEC" ]; then
+            echo "acceptance_spec was supplied but does not exist: $ACCEPTANCE_SPEC" >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          bioframe audit-delivery-acceptance-spec "$ACCEPTANCE_SPEC" \
+            --output-json ci_artifacts/delivery_acceptance_spec_audit.json \
+            --output-md ci_artifacts/delivery_acceptance_spec_audit.md
+          bioframe accept-delivery-release-spec "$ACCEPTANCE_SPEC" \
+            --output-json ci_artifacts/delivery_acceptance.json \
+            --output-md ci_artifacts/delivery_acceptance.md
+
+      - name: Run optional auto-detected delivery package verification
+        env:
+          DELIVERY_PACKAGE: ${{ inputs.delivery_package }}
+          EXPECTED_ARCHIVE_SHA256: ${{ inputs.expected_archive_sha256 }}
+          REQUIRE_PACKAGE_NO_WARNINGS: ${{ inputs.require_package_no_warnings }}
+        run: |
+          if [ -z "$DELIVERY_PACKAGE" ]; then
+            echo "No delivery_package input supplied; skipping auto-detected package verification."
+            exit 0
+          fi
+          if [ ! -e "$DELIVERY_PACKAGE" ]; then
+            echo "delivery_package was supplied but does not exist: $DELIVERY_PACKAGE" >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          REQUIRE_ARGS=""
+          if [ "$REQUIRE_PACKAGE_NO_WARNINGS" = "true" ]; then
+            REQUIRE_ARGS="--require-no-warnings"
+          fi
+          if [ -n "$EXPECTED_ARCHIVE_SHA256" ]; then
+            bioframe verify-delivery-package "$DELIVERY_PACKAGE" \
+              --expected-sha256 "$EXPECTED_ARCHIVE_SHA256" \
+              $REQUIRE_ARGS \
+              --output-json ci_artifacts/delivery_package_verification.json \
+              --output-md ci_artifacts/delivery_package_verification.md
+          else
+            bioframe verify-delivery-package "$DELIVERY_PACKAGE" \
+              $REQUIRE_ARGS \
+              --output-json ci_artifacts/delivery_package_verification.json \
+              --output-md ci_artifacts/delivery_package_verification.md
+          fi
+
+      - name: Run optional delivery evidence archive verification
+        env:
+          EVIDENCE_ARCHIVE: ${{ inputs.evidence_archive }}
+          EXPECTED_ARCHIVE_SHA256: ${{ inputs.expected_archive_sha256 }}
+        run: |
+          if [ -z "$EVIDENCE_ARCHIVE" ]; then
+            echo "No evidence_archive input supplied; skipping delivery archive verification."
+            exit 0
+          fi
+          if [ ! -f "$EVIDENCE_ARCHIVE" ]; then
+            echo "evidence_archive was supplied but does not exist: $EVIDENCE_ARCHIVE" >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          if [ -n "$EXPECTED_ARCHIVE_SHA256" ]; then
+            bioframe verify-delivery-evidence-archive "$EVIDENCE_ARCHIVE" \
+              --expected-sha256 "$EXPECTED_ARCHIVE_SHA256" \
+              --output-json ci_artifacts/delivery_evidence_archive_verification.json \
+              --output-md ci_artifacts/delivery_evidence_archive_verification.md
+          else
+            bioframe verify-delivery-evidence-archive "$EVIDENCE_ARCHIVE" \
+              --output-json ci_artifacts/delivery_evidence_archive_verification.json \
+              --output-md ci_artifacts/delivery_evidence_archive_verification.md
+          fi
+
+      - name: Run optional delivery source audit
+        env:
+          DELIVERY_SOURCE_SUMMARY: ${{ inputs.delivery_source_summary }}
+          DELIVERY_SOURCE_SHA256: ${{ inputs.delivery_source_sha256 }}
+        run: |
+          if [ -z "$DELIVERY_SOURCE_SUMMARY" ]; then
+            echo "No delivery_source_summary input supplied; skipping delivery source audit."
+            exit 0
+          fi
+          if [ ! -f "$DELIVERY_SOURCE_SUMMARY" ]; then
+            echo "delivery_source_summary was supplied but does not exist: $DELIVERY_SOURCE_SUMMARY" >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          SOURCE_AUDIT_ARGS=()
+          if [ "$DELIVERY_SOURCE_SHA256" = "true" ]; then
+            SOURCE_AUDIT_ARGS+=(--sha256)
+          fi
+          bioframe audit-delivery-source "$DELIVERY_SOURCE_SUMMARY" \
+            "${SOURCE_AUDIT_ARGS[@]}" \
+            --output-json ci_artifacts/delivery_source_audit.json \
+            --output-md ci_artifacts/delivery_source_audit.md
+
+      - name: Run optional delivery baseline promotion
+        env:
+          BASELINE_DASHBOARD: ${{ inputs.baseline_dashboard }}
+          BASELINE_DIR: ${{ inputs.baseline_dir }}
+          BASELINE_ACCEPTANCE_SPEC: ${{ inputs.baseline_acceptance_spec }}
+          BASELINE_REPLACE: ${{ inputs.baseline_replace }}
+          BASELINE_REQUIRE_NO_WARNINGS: ${{ inputs.baseline_require_no_warnings }}
+        run: |
+          if [ -z "$BASELINE_DASHBOARD" ] && [ -z "$BASELINE_DIR" ]; then
+            echo "No baseline promotion inputs supplied; skipping delivery baseline promotion."
+            exit 0
+          fi
+          if [ -z "$BASELINE_DASHBOARD" ] || [ -z "$BASELINE_DIR" ]; then
+            echo "baseline_dashboard and baseline_dir must be supplied together." >&2
+            exit 1
+          fi
+          if [ ! -f "$BASELINE_DASHBOARD" ]; then
+            echo "baseline_dashboard was supplied but does not exist: $BASELINE_DASHBOARD" >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          PROMOTE_ARGS=()
+          if [ -n "$BASELINE_ACCEPTANCE_SPEC" ]; then
+            if [ ! -f "$BASELINE_ACCEPTANCE_SPEC" ]; then
+              echo "baseline_acceptance_spec was supplied but does not exist: $BASELINE_ACCEPTANCE_SPEC" >&2
+              exit 1
+            fi
+            PROMOTE_ARGS+=(--acceptance-spec "$BASELINE_ACCEPTANCE_SPEC")
+          fi
+          if [ "$BASELINE_REPLACE" = "true" ]; then
+            PROMOTE_ARGS+=(--replace)
+          fi
+          if [ "$BASELINE_REQUIRE_NO_WARNINGS" = "true" ]; then
+            PROMOTE_ARGS+=(--require-no-warnings)
+          fi
+          bioframe promote-delivery-baseline "$BASELINE_DASHBOARD" "$BASELINE_DIR" \
+            "${PROMOTE_ARGS[@]}" \
+            --output-json ci_artifacts/delivery_baseline_promotion.json \
+            --output-md ci_artifacts/delivery_baseline_promotion.md
+
+      - name: Run optional promoted-baseline drift audit
+        env:
+          DRIFT_BASELINE_DIR: ${{ inputs.drift_baseline_dir }}
+          DRIFT_CURRENT_DASHBOARD: ${{ inputs.drift_current_dashboard }}
+        run: |
+          if [ -z "$DRIFT_BASELINE_DIR" ] && [ -z "$DRIFT_CURRENT_DASHBOARD" ]; then
+            echo "No promoted-baseline drift inputs supplied; skipping baseline drift audit."
+            exit 0
+          fi
+          if [ -z "$DRIFT_BASELINE_DIR" ] || [ -z "$DRIFT_CURRENT_DASHBOARD" ]; then
+            echo "drift_baseline_dir and drift_current_dashboard must be supplied together." >&2
+            exit 1
+          fi
+          if [ ! -d "$DRIFT_BASELINE_DIR" ]; then
+            echo "drift_baseline_dir was supplied but does not exist: $DRIFT_BASELINE_DIR" >&2
+            exit 1
+          fi
+          if [ ! -f "$DRIFT_CURRENT_DASHBOARD" ]; then
+            echo "drift_current_dashboard was supplied but does not exist: $DRIFT_CURRENT_DASHBOARD" >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          bioframe audit-delivery-baseline "$DRIFT_BASELINE_DIR" "$DRIFT_CURRENT_DASHBOARD" \
+            --output-json ci_artifacts/delivery_baseline_drift.json \
+            --output-md ci_artifacts/delivery_baseline_drift.md
+
+      - name: Run optional release-summary comparison
+        env:
+          RELEASE_SUMMARY_BASELINE: ${{ inputs.release_summary_baseline }}
+          RELEASE_SUMMARY_CURRENT: ${{ inputs.release_summary_current }}
+          RELEASE_SUMMARY_REQUIRE_SAME_DATASETS: ${{ inputs.release_summary_require_same_datasets }}
+        run: |
+          if [ -z "$RELEASE_SUMMARY_BASELINE" ] && [ -z "$RELEASE_SUMMARY_CURRENT" ]; then
+            echo "No release summary comparison inputs supplied; skipping release-summary comparison."
+            exit 0
+          fi
+          if [ -z "$RELEASE_SUMMARY_BASELINE" ] || [ -z "$RELEASE_SUMMARY_CURRENT" ]; then
+            echo "release_summary_baseline and release_summary_current must be supplied together." >&2
+            exit 1
+          fi
+          if [ ! -f "$RELEASE_SUMMARY_BASELINE" ]; then
+            echo "release_summary_baseline was supplied but does not exist: $RELEASE_SUMMARY_BASELINE" >&2
+            exit 1
+          fi
+          if [ ! -f "$RELEASE_SUMMARY_CURRENT" ]; then
+            echo "release_summary_current was supplied but does not exist: $RELEASE_SUMMARY_CURRENT" >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          SUMMARY_COMPARE_ARGS=()
+          if [ "$RELEASE_SUMMARY_REQUIRE_SAME_DATASETS" = "true" ]; then
+            SUMMARY_COMPARE_ARGS+=(--require-same-datasets)
+          fi
+          bioframe compare-delivery-release-summaries \
+            "$RELEASE_SUMMARY_BASELINE" \
+            "$RELEASE_SUMMARY_CURRENT" \
+            "${SUMMARY_COMPARE_ARGS[@]}" \
+            --output-json ci_artifacts/delivery_release_summary_comparison.json \
+            --output-md ci_artifacts/delivery_release_summary_comparison.md
+
+      - name: Run optional complete delivery release build
+        env:
+          BUILD_RELEASE_DIR: ${{ inputs.build_release_dir }}
+          BUILD_RELEASE_SUMMARIES: ${{ inputs.build_release_summaries }}
+          BUILD_RELEASE_SOURCE_AUDITS: ${{ inputs.build_release_source_audits }}
+          BUILD_RELEASE_DISCOVERY_REPORTS: ${{ inputs.build_release_discovery_reports }}
+          BUILD_RELEASE_ID: ${{ inputs.build_release_id }}
+          BUILD_RELEASE_BASELINE_DASHBOARD: ${{ inputs.build_release_baseline_dashboard }}
+          BUILD_RELEASE_BASELINE_SUMMARY: ${{ inputs.build_release_baseline_summary }}
+          BUILD_RELEASE_REPLACE: ${{ inputs.build_release_replace }}
+          BUILD_RELEASE_REQUIRE_NO_WARNINGS: ${{ inputs.build_release_require_no_warnings }}
+        run: |
+          if [ -z "$BUILD_RELEASE_DIR" ] && [ -z "$BUILD_RELEASE_SUMMARIES" ]; then
+            echo "No build_release inputs supplied; skipping complete delivery release build."
+            exit 0
+          fi
+          if [ -z "$BUILD_RELEASE_DIR" ] || [ -z "$BUILD_RELEASE_SUMMARIES" ]; then
+            echo "build_release_dir and build_release_summaries must be supplied together." >&2
+            exit 1
+          fi
+          mkdir -p ci_artifacts
+          SUMMARY_ARGS=()
+          while IFS= read -r SUMMARY_PATH; do
+            SUMMARY_PATH="$(printf '%s' "$SUMMARY_PATH" | xargs)"
+            if [ -z "$SUMMARY_PATH" ]; then
+              continue
+            fi
+            if [ ! -f "$SUMMARY_PATH" ]; then
+              echo "build_release summary does not exist: $SUMMARY_PATH" >&2
+              exit 1
+            fi
+            SUMMARY_ARGS+=(--summary "$SUMMARY_PATH")
+          done < <(printf '%s\n' "$BUILD_RELEASE_SUMMARIES" | tr ',' '\n')
+          if [ "${#SUMMARY_ARGS[@]}" -eq 0 ]; then
+            echo "build_release_summaries did not contain any paths." >&2
+            exit 1
+          fi
+          SOURCE_AUDIT_ARGS=()
+          while IFS= read -r SOURCE_AUDIT_PATH; do
+            SOURCE_AUDIT_PATH="$(printf '%s' "$SOURCE_AUDIT_PATH" | xargs)"
+            if [ -z "$SOURCE_AUDIT_PATH" ]; then
+              continue
+            fi
+            if [ ! -f "$SOURCE_AUDIT_PATH" ]; then
+              echo "build_release source audit does not exist: $SOURCE_AUDIT_PATH" >&2
+              exit 1
+            fi
+            SOURCE_AUDIT_ARGS+=(--source-audit "$SOURCE_AUDIT_PATH")
+          done < <(printf '%s\n' "$BUILD_RELEASE_SOURCE_AUDITS" | tr ',' '\n')
+          DISCOVERY_REPORT_ARGS=()
+          while IFS= read -r DISCOVERY_REPORT_PATH; do
+            DISCOVERY_REPORT_PATH="$(printf '%s' "$DISCOVERY_REPORT_PATH" | xargs)"
+            if [ -z "$DISCOVERY_REPORT_PATH" ]; then
+              continue
+            fi
+            if [ ! -f "$DISCOVERY_REPORT_PATH" ]; then
+              echo "build_release discovery report does not exist: $DISCOVERY_REPORT_PATH" >&2
+              exit 1
+            fi
+            DISCOVERY_REPORT_ARGS+=(--discovery-report "$DISCOVERY_REPORT_PATH")
+          done < <(printf '%s\n' "$BUILD_RELEASE_DISCOVERY_REPORTS" | tr ',' '\n')
+          BUILD_ARGS=()
+          if [ -n "$BUILD_RELEASE_ID" ]; then
+            BUILD_ARGS+=(--release-id "$BUILD_RELEASE_ID")
+          fi
+          if [ -n "$BUILD_RELEASE_BASELINE_DASHBOARD" ]; then
+            if [ ! -f "$BUILD_RELEASE_BASELINE_DASHBOARD" ]; then
+              echo "build_release_baseline_dashboard was supplied but does not exist: $BUILD_RELEASE_BASELINE_DASHBOARD" >&2
+              exit 1
+            fi
+            BUILD_ARGS+=(--baseline-dashboard "$BUILD_RELEASE_BASELINE_DASHBOARD")
+          fi
+          if [ -n "$BUILD_RELEASE_BASELINE_SUMMARY" ]; then
+            if [ ! -f "$BUILD_RELEASE_BASELINE_SUMMARY" ]; then
+              echo "build_release_baseline_summary was supplied but does not exist: $BUILD_RELEASE_BASELINE_SUMMARY" >&2
+              exit 1
+            fi
+            BUILD_ARGS+=(--baseline-release-summary "$BUILD_RELEASE_BASELINE_SUMMARY")
+          fi
+          if [ "$BUILD_RELEASE_REPLACE" = "true" ]; then
+            BUILD_ARGS+=(--replace)
+          fi
+          if [ "$BUILD_RELEASE_REQUIRE_NO_WARNINGS" = "true" ]; then
+            BUILD_ARGS+=(--require-no-warnings)
+          fi
+          bioframe build-delivery-release "$BUILD_RELEASE_DIR" \
+            "${SUMMARY_ARGS[@]}" \
+            "${SOURCE_AUDIT_ARGS[@]}" \
+            "${DISCOVERY_REPORT_ARGS[@]}" \
+            "${BUILD_ARGS[@]}" \
+            --output-json ci_artifacts/delivery_release_report.json \
+            --output-md ci_artifacts/delivery_release_report.md
+          if [ -f "$BUILD_RELEASE_DIR/delivery_handoff.tar.gz" ]; then
+            cp "$BUILD_RELEASE_DIR/delivery_handoff.tar.gz" ci_artifacts/delivery_handoff.tar.gz
+          fi
+          if [ -f "$BUILD_RELEASE_DIR/delivery_acceptance_spec.json" ]; then
+            cp "$BUILD_RELEASE_DIR/delivery_acceptance_spec.json" ci_artifacts/delivery_acceptance_spec.json
+          fi
+          if [ -f "$BUILD_RELEASE_DIR/delivery_release_summary.json" ]; then
+            cp "$BUILD_RELEASE_DIR/delivery_release_summary.json" ci_artifacts/delivery_release_summary.json
+          fi
+          if [ -f "$BUILD_RELEASE_DIR/delivery_release_summary.md" ]; then
+            cp "$BUILD_RELEASE_DIR/delivery_release_summary.md" ci_artifacts/delivery_release_summary.md
+          fi
+          if [ -f "$BUILD_RELEASE_DIR/delivery_release_summary_comparison.json" ]; then
+            cp "$BUILD_RELEASE_DIR/delivery_release_summary_comparison.json" ci_artifacts/delivery_release_summary_comparison.json
+          fi
+          if [ -f "$BUILD_RELEASE_DIR/delivery_release_summary_comparison.md" ]; then
+            cp "$BUILD_RELEASE_DIR/delivery_release_summary_comparison.md" ci_artifacts/delivery_release_summary_comparison.md
+          fi
+
+      - name: Upload CI acceptance artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bioframe-ci-artifacts
+          path: ci_artifacts/
+          if-no-files-found: ignore
+          retention-days: 14

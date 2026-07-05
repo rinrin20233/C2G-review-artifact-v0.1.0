@@ -1,0 +1,46 @@
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local environments
+.venv/
+.venv-*/
+venv/
+env/
+
+# Local BioFrame state and generated artifacts
+.bioframe_web/
+public_collection_releases/
+*.bioframe/
+*.training_shards/
+*.zarr/
+*.h5ad
+*.h5
+*.loom
+
+# Keep the tiny checked-in examples available for tests and docs.
+!examples/tiny.h5ad
+!examples/tiny_categorical.h5ad
+!examples/synthetic_smoke.h5ad
+
+# Paper build scratch directories.
+paper/
+paper/**/tmp*/
+paper/**/*review*.png
+paper/**/*_preview*.png
+paper/**/main_page*.png
+
+# Local reports and OS/editor files
+*.log
+*.tmp

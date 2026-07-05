@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bioframe.dev/schemas/datasetops/assets.schema.json",
+  "title": "BioFrame DatasetOps Asset v0",
+  "type": "object",
+  "required": ["asset_id", "dataset_id", "asset_type", "asset_format"],
+  "properties": {
+    "asset_id": {"type": "string", "minLength": 1},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "sample_id": {"type": "string"},
+    "asset_type": {"type": "string", "minLength": 1},
+    "asset_format": {"type": "string", "minLength": 1},
+    "local_path": {"type": "string"},
+    "source_url": {"type": "string"},
+    "source_download_page": {"type": "string"},
+    "checksum": {"type": "string"},
+    "checksum_algorithm": {"type": "string"},
+    "bytes": {"type": "integer", "minimum": 0},
+    "access_type": {"type": "string", "enum": ["open", "controlled", "mixed", "unknown"]},
+    "access_controlled": {"type": "boolean"},
+    "license": {"type": "string"},
+    "redistributable": {"type": "boolean"},
+    "is_primary": {"type": "boolean"},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": true
+}

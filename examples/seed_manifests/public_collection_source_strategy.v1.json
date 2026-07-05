@@ -1,0 +1,120 @@
+{
+  "schema_version": "bioframe.public_collection_source_strategy.v1",
+  "name": "BioFrame public collection monthly source strategy",
+  "description": "Bounded monthly discovery strategy for single-cell and spatial omics public collection candidates.",
+  "source_policy": {
+    "include_domains": ["single_cell_omics", "spatial_omics"],
+    "recipe_only_sources": ["cellxgene_discover", "geo_series", "geo_search", "htan_offline"],
+    "materialization_candidate_sources": ["zenodo_search"],
+    "notes": "CELLxGENE, GEO, and HTAN offline exports contribute reproducible recipe metadata by default. Zenodo search contributes redistributable h5ad materialization candidates when license and file metadata are complete."
+  },
+  "license_policy": {
+    "require_redistributable_for_materialization": true,
+    "require_complete_asset_metadata": true,
+    "allow_review_reason": ["unknown_license"],
+    "notes": "Materialized data must pass curated asset preflight, release audit, data access audit, redistribution evidence audit, and bundle verification."
+  },
+  "cellxgene_discover": {
+    "enabled": true,
+    "license": "unknown",
+    "redistributable": false,
+    "rationale": "Bounded live recipe-only discovery from CELLxGENE Discover."
+  },
+  "geo_series": {
+    "enabled": true,
+    "accession": ["GSE178361", "GSE318562", "GSE335275"],
+    "rationale": "Seed spatial/single-cell GEO series with sample-level and asset-level recipe metadata."
+  },
+  "geo_search": [
+    {
+      "id": "single_cell",
+      "enabled": true,
+      "query": "single-cell RNA-seq h5ad",
+      "limit": 5,
+      "rationale": "Monthly query-based GEO discovery for single-cell recipe records."
+    },
+    {
+      "id": "spatial",
+      "enabled": true,
+      "query": "spatial transcriptomics Visium Xenium",
+      "limit": 5,
+      "rationale": "Monthly query-based GEO discovery for spatial omics recipe records."
+    },
+    {
+      "id": "multiome",
+      "enabled": true,
+      "query": "single-cell multiome scATAC RNA",
+      "limit": 5,
+      "rationale": "Monthly query-based GEO discovery for single-cell multiome recipe records."
+    }
+  ],
+  "htan_offline": [
+    {
+      "id": "human_tumor_atlas",
+      "enabled": false,
+      "biospecimens": null,
+      "component_index": null,
+      "file_manifest": [],
+      "metadata_dir": [],
+      "atlas_id": null,
+      "atlas_name": "Human Tumor Atlas Network",
+      "rationale": "Offline-first HTAN metadata exports can be added when curator-downloaded portal/Synapse manifests are available; HTAN rows remain recipe-only unless explicit redistribution evidence is recorded."
+    }
+  ],
+  "zenodo_search": [
+    {
+      "id": "celegans",
+      "enabled": true,
+      "query": "celegans scRNA data set objects h5ad",
+      "size": 5,
+      "sort": "bestmatch",
+      "include_file_pattern": ["\\.h5ad$"],
+      "max_asset_bytes": 1000000000,
+      "rationale": "Small single-cell h5ad candidates likely to fit bounded monthly materialization."
+    },
+    {
+      "id": "single_cell",
+      "enabled": true,
+      "query": "h5ad single-cell atlas",
+      "size": 10,
+      "sort": "bestmatch",
+      "include_file_pattern": ["\\.h5ad$"],
+      "max_asset_bytes": 1000000000,
+      "rationale": "General single-cell atlas h5ad discovery."
+    },
+    {
+      "id": "spatial",
+      "enabled": true,
+      "query": "h5ad spatial transcriptomics",
+      "size": 10,
+      "sort": "bestmatch",
+      "include_file_pattern": ["\\.h5ad$"],
+      "max_asset_bytes": 1000000000,
+      "rationale": "Spatial transcriptomics h5ad discovery with spatial priority in triage."
+    },
+    {
+      "id": "multiome",
+      "enabled": true,
+      "query": "single-cell multiome h5ad",
+      "size": 10,
+      "sort": "bestmatch",
+      "include_file_pattern": ["\\.h5ad$"],
+      "max_asset_bytes": 1000000000,
+      "rationale": "Single-cell multiome h5ad discovery for transcriptome/chromatin coverage."
+    }
+  ],
+  "triage": {
+    "max_recommended_bytes": 1000000000,
+    "materialize_tier": ["high"],
+    "top_n": 100
+  },
+  "release": {
+    "min_materialized": 1,
+    "min_spatial_materialized": 0,
+    "min_single_cell_records": 1,
+    "min_spatial_records": 1,
+    "require_recipe": true,
+    "reviewer": "public-collection-monthly",
+    "notes": "Production-style public collection seed combining Zenodo materialized candidates with GEO and CELLxGENE recipe records."
+  }
+}

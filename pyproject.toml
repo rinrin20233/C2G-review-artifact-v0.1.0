@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "c2g-lab"
+version = "0.1.0"
+description = "Prototype schema and stress-test harness for single-cell and spatial multi-omics infrastructure."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "C2G" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+interop = [
+  "h5py>=3.10",
+  "anndata>=0.10",
+  "pyarrow>=15",
+  "zarr>=2.16",
+  "mudata>=0.2",
+  "spatialdata>=0.2",
+]
+realdata = [
+  "cellxgene-census>=1.17; python_version < '3.13'",
+  "tiledbsoma>=1.15,<2.0; python_version < '3.13'",
+]
+dev = [
+  "pytest>=8",
+]
+
+[project.scripts]
+bioframe = "bioframe.cli:main"
+bioframe-webapp = "bioframe.webapp:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bioframe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

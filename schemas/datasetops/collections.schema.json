@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bioframe.dev/schemas/datasetops/collections.schema.json",
+  "title": "BioFrame DatasetOps Collection v0",
+  "type": "object",
+  "required": ["collection_id", "title", "provider", "landing_page"],
+  "properties": {
+    "collection_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "source_type": {"type": "string"},
+    "provider": {"type": "string", "minLength": 1},
+    "landing_page": {"type": "string", "minLength": 1},
+    "download_page": {"type": "string"},
+    "description": {"type": "string"},
+    "license": {"type": "string"},
+    "redistributable": {"type": "boolean"},
+    "access_type": {"type": "string", "enum": ["open", "controlled", "mixed", "unknown"]},
+    "access_controlled": {"type": "boolean"},
+    "release": {"type": "string"},
+    "last_updated": {"type": "string"},
+    "license_url": {"type": "string"},
+    "terms_url": {"type": "string"},
+    "controlled_access_repository": {"type": "string"},
+    "citation": {"type": "string"},
+    "publication_doi": {"type": "string"},
+    "pmid": {"type": "string"},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": true
+}

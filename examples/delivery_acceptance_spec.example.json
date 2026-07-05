@@ -1,0 +1,13 @@
+{
+  "schema_version": "bioframe.delivery_acceptance_spec.v1",
+  "release_id": "example-release",
+  "require_no_warnings": false,
+  "artifacts": {
+    "dashboard": "delivery_dashboard.json",
+    "drift_report": "delivery_drift.json",
+    "evidence_json": "delivery_evidence_bundle/delivery_evidence.json",
+    "bundle_dir": "delivery_evidence_bundle",
+    "archive_path": "delivery_evidence_bundle.tar.gz",
+    "expected_archive_sha256": "replace-with-archive-sha256"
+  }
+}

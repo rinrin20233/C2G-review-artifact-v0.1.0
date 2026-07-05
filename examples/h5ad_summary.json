@@ -1,0 +1,18 @@
+{
+  "source_ref": "example.h5ad",
+  "dataset_id": "example_h5ad",
+  "n_obs": 2,
+  "n_vars": 2,
+  "obs_names": ["cell_0001", "cell_0002"],
+  "var_names": ["gene_ACTB", "gene_GAPDH"],
+  "present_paths": ["X", "obs", "var", "layers", "obsm", "obsp", "uns"],
+  "unknown_paths": ["awkward_future_group"],
+  "obs_columns": ["sample_id", "cell_type"],
+  "var_columns": ["feature_name"],
+  "layer_keys": ["counts"],
+  "obsm_keys": ["X_pca", "spatial"],
+  "varm_keys": ["PCs"],
+  "obsp_keys": ["connectivities"],
+  "varp_keys": [],
+  "uns_keys": ["neighbors"]
+}
