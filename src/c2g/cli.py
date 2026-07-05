@@ -18,6 +18,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Callable
 
+from c2g import __version__
 from c2g.dataset import open_dataset
 from c2g.export_h5ad import export_h5ad_analysis
 from c2g.h5ad import AnnDataLikeSummary, inspect_h5ad, plan_h5ad_import
@@ -90,6 +91,7 @@ from c2g.xenium import xenium_to_h5ad
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="c2g")
+    parser.add_argument("--version", action="version", version=f"c2g {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     validate_parser = subparsers.add_parser("validate", help="validate a C2G manifest")
@@ -871,7 +873,7 @@ def main(argv: list[str] | None = None) -> int:
 
     benchmark_shards_parser = subparsers.add_parser(
         "benchmark-training-shards",
-        help="benchmark multiprocessing reads from RNA sparse-token training shards",
+        help="benchmark input-pipeline reads from RNA sparse-token training shards",
     )
     benchmark_shards_parser.add_argument("shard_manifest", type=Path)
     benchmark_shards_parser.add_argument("--num-workers", type=int, default=4)

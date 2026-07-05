@@ -37,12 +37,23 @@ This is an experimental v0 release. It is suitable for schema experiments,
 interoperability pressure tests, artifact audits, and reproducible benchmark
 harnesses. The API and file layout may still change.
 
-This repository is the anonymized review artifact for C2G v0.1.0. Manuscript
+This repository is the anonymized review artifact for C2G v0.1.1. Manuscript
 sources, rendered paper PDFs, local benchmark scratch paths, generated release
 bundles, and personal machine paths are intentionally excluded or generalized
 for double-blind review. The repository keeps the source code, tests, small
 fixtures, documentation, and CI configuration needed to inspect and reproduce
 the software artifact.
+
+## Claim Scope
+
+C2G v0.1.1 is claim-aligned rather than fastest-system-aligned. It supports a
+cell-centric logical layer, profile-specific physical layouts, composable
+spatial access, and auditable training-derived views. It does not claim to
+dominate every primitive scan: plain Zarr/Parquet/DuckDB paths, TileDB-SOMA,
+SpatialData, or source-native readers may be faster for narrower operations.
+C2G is most useful when repeated workloads need stable cell identifiers,
+provenance, round-trip compatibility, spatial-to-matrix/media composition, and
+profile-aware materialization costs.
 
 Known gaps:
 
@@ -154,6 +165,7 @@ release summaries.
 - [Lossless Interop](docs/lossless_interop.md)
 - [Lifecycle Profiles](docs/lifecycle_profiles.md)
 - [Physical Layouts](docs/physical_layouts.md)
+- [C2G v0.1.1 Claim Alignment](docs/claim_alignment_v0.1.1.md)
 - [Stress Test Spec](docs/stress_test_spec.md)
 - [DatasetOps Layered Registry v0](docs/datasetops_layered_registry_v0.md)
 - [Seed Manifests](examples/seed_manifests/README.md)

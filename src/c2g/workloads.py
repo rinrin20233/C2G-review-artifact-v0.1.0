@@ -50,7 +50,7 @@ WORKLOADS: tuple[Workload, ...] = (
     ),
     Workload(
         "training_shard_read",
-        "Measure sequential and shuffled DataLoader-like throughput.",
+        "Measure input-pipeline shard read and ragged batch assembly throughput.",
         ("training_shard_read_samples_per_second", "peak_memory_mb"),
     ),
     Workload(
@@ -75,4 +75,3 @@ def workload_table() -> str:
             f"{workload.name}\t{workload.purpose}\t{', '.join(workload.primary_metrics)}"
         )
     return "\n".join(lines)
-

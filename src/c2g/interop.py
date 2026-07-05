@@ -93,7 +93,7 @@ def manifest_from_interop_plan(
     patch = plan.manifest_patch
     logical_schema = patch.get("logical_schema", {})
     return {
-        "c2g_version": "0.1.0",
+        "c2g_version": "0.1.1",
         "dataset_id": dataset_id,
         "dataset_version": dataset_version,
         "created_at": created_at,

@@ -310,7 +310,7 @@ def benchmark_training_shards(
     baseline_samples_per_second: float | None = None,
     include_worker_summaries: bool = False,
 ) -> dict[str, Any]:
-    """Benchmark multiprocessing reads from training shards."""
+    """Benchmark input-pipeline reads from training shards, not full model training."""
 
     manifest = json.loads(shard_manifest_path.read_text(encoding="utf-8"))
     root = shard_manifest_path.parent
@@ -358,6 +358,10 @@ def benchmark_training_shards(
     result = {
         "dataset_id": manifest.get("source_dataset_id"),
         "backend": "multiprocessing_training_shard_simulator",
+        "benchmark_scope": (
+            "input_pipeline_shard_read_and_ragged_batch_assembly_only; "
+            "excludes model forward/backward, optimizer, GPU transfer, and pinned memory"
+        ),
         "num_workers": num_workers,
         "batches_per_worker": batches_per_worker,
         "batch_size": batch_size,
@@ -390,7 +394,8 @@ def benchmark_training_shards(
         "worker_summary_count": len(worker_results),
         "errors": errors,
         "notes": [
-            "Prototype does not yet allocate pinned memory; it measures shard read and ragged batch assembly pressure.",
+            "Prototype does not yet allocate pinned memory; it measures input shard read and ragged batch assembly pressure.",
+            "This benchmark should not be reported as end-to-end model training speed.",
             "Shard is a sample pool, not a batch; span sampling bounds physical read amplification while shard/window shuffle preserves coarse randomness.",
         ],
     }
