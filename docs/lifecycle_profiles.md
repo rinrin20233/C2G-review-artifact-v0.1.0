@@ -1,6 +1,6 @@
-# BioFrame Lifecycle Profiles
+# C2G Lifecycle Profiles
 
-BioFrame separates the lossless logical dataset from optional physical layouts.
+C2G separates the lossless logical dataset from optional physical layouts.
 The core contract is:
 
 1. Import must preserve enough information to export back to the source ecology.
@@ -19,8 +19,8 @@ It intentionally avoids derived accelerators such as CSC matrix companions,
 SQLite point indexes, hierarchy relationship tables, and training shards.
 
 ```bash
-bioframe import input.h5ad atlas.bioframe --profile minimal
-bioframe export-h5ad atlas.bioframe/manifest.json roundtrip.h5ad
+c2g import input.h5ad atlas.c2g --profile minimal
+c2g export-h5ad atlas.c2g/manifest.json roundtrip.h5ad
 ```
 
 ### analysis
@@ -32,8 +32,8 @@ bioframe export-h5ad atlas.bioframe/manifest.json roundtrip.h5ad
 - Hierarchical metadata tables for donor/sample/batch relationships.
 
 ```bash
-bioframe optimize atlas.bioframe/manifest.json --for analysis --metadata-index point
-bioframe benchmark-online-query atlas.bioframe/manifest.json
+c2g optimize atlas.c2g/manifest.json --for analysis --metadata-index point
+c2g benchmark-online-query atlas.c2g/manifest.json
 ```
 
 `--metadata-index point` is the economical default. It stores `obs_id` and
@@ -43,7 +43,7 @@ indexes and low-cardinality value-count tables so count+page metadata filters
 avoid full obs scans.
 
 ```bash
-bioframe optimize atlas.bioframe/manifest.json --for analysis --metadata-index online
+c2g optimize atlas.c2g/manifest.json --for analysis --metadata-index online
 ```
 
 ### training
@@ -53,8 +53,8 @@ The current writer supports length binning and metadata sidecars so DataLoader
 workloads can avoid long-tail read amplification.
 
 ```bash
-bioframe optimize atlas.bioframe/manifest.json --for training --metadata-columns cell_type,batch
-bioframe benchmark-training-shards atlas.bioframe/training_shards/manifest.json
+c2g optimize atlas.c2g/manifest.json --for training --metadata-columns cell_type,batch
+c2g benchmark-training-shards atlas.c2g/training_shards/manifest.json
 ```
 
 ## Eviction
@@ -63,17 +63,17 @@ Derived layouts are marked with `derived: true`. Eviction removes those physical
 files and updates the manifest while preserving the lossless core.
 
 ```bash
-bioframe evict atlas.bioframe/manifest.json --profile analysis
-bioframe evict atlas.bioframe/manifest.json --profile training
+c2g evict atlas.c2g/manifest.json --profile analysis
+c2g evict atlas.c2g/manifest.json --profile training
 ```
 
-After eviction, `export-h5ad` should still work. This makes BioFrame suitable
+After eviction, `export-h5ad` should still work. This makes C2G suitable
 for economical workflows: import once, optimize when needed, and evict caches
 when storage pressure matters.
 
 ## Storage Reports
 
-`bioframe storage-report` reports both total amplification and grouped costs.
+`c2g storage-report` reports both total amplification and grouped costs.
 Use `by_profile` to explain where bytes are spent:
 
 - `minimal`: lossless h5ad-compatible core.

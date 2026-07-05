@@ -205,7 +205,7 @@ normalized by the pipeline.
 ## Validation
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-validate-layered-catalog layered_catalog.json
+c2g datasets-validate-layered-catalog layered_catalog.json
 ```
 
 Validation checks:

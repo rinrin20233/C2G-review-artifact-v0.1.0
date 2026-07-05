@@ -32,6 +32,8 @@ dev = [
 ]
 
 [project.scripts]
+c2g = "bioframe.cli:main"
+c2g-webapp = "bioframe.webapp:main"
 bioframe = "bioframe.cli:main"
 bioframe-webapp = "bioframe.webapp:main"
 

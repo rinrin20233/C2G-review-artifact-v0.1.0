@@ -1,6 +1,6 @@
 # Schema v0
 
-BioFrame is a logical IR plus a registry of physical layouts. It is not a single storage format.
+C2G is a logical IR plus a registry of physical layouts. It is not a single storage format.
 
 ## Core Rule
 
@@ -188,7 +188,7 @@ P3 training derivation: shard generation, split policy, sampling, and leakage co
 
 ### Foreign Payload
 
-Foreign payloads preserve fields BioFrame cannot yet understand.
+Foreign payloads preserve fields C2G cannot yet understand.
 
 Required fields:
 

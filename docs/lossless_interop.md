@@ -1,6 +1,6 @@
 # Lossless Interop
 
-Interop is a survival condition. BioFrame must not become another data island.
+Interop is a survival condition. C2G must not become another data island.
 
 ## Compatibility Levels
 
@@ -12,7 +12,7 @@ C1 Structural Lossless
   Preserve all fields, arrays, nested metadata, dtypes, index order, and unknown payloads.
 
 C2 Semantic Lossless
-  Promote key source objects into BioFrame-native entities, assays, matrices, coordinates,
+  Promote key source objects into C2G-native entities, assays, matrices, coordinates,
   graphs, media, relationships, and provenance while retaining source maps.
 ```
 
@@ -65,7 +65,7 @@ obsm -> embeddings, coordinates, or foreign payloads
 varm -> feature-side embeddings or foreign payloads
 obsp -> graph layouts
 varp -> feature graph layouts
-uns -> structured BioFrame objects where recognized, foreign payload otherwise
+uns -> structured C2G objects where recognized, foreign payload otherwise
 ```
 
 Round-trip checks:

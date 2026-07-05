@@ -45,7 +45,7 @@ training_shard_read
   Measure sequential and shuffled DataLoader-like throughput.
 
 storage_amplification
-  Compare source size, BioFrame logical size, analysis views, training shards.
+  Compare source size, C2G logical size, analysis views, training shards.
 
 peak_memory
   Track maximum memory during import, materialization, and shard generation.

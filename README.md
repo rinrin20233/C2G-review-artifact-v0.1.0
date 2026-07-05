@@ -17,7 +17,7 @@ spatial query, round-trip interoperability, and model training.
 
 ## What v0 Includes
 
-- Manifest validation and lifecycle profiles for BioFrame artifacts.
+- Manifest validation and lifecycle profiles for C2G artifacts.
 - Lossless `.h5ad` import/export with source maps, category dictionaries, raw
   views, embeddings, pairwise matrices, and foreign payload preservation.
 - Analysis layouts using Parquet tables, CSR/CSC Zarr matrices, metadata
@@ -78,15 +78,15 @@ python -m pip install -e .
 Validate a manifest and inspect workload readiness:
 
 ```bash
-bioframe validate examples/minimal_manifest.json
-bioframe readiness examples/minimal_manifest.json
-bioframe workloads
+c2g validate examples/minimal_manifest.json
+c2g readiness examples/minimal_manifest.json
+c2g workloads
 ```
 
 Import an `.h5ad` file into the minimal lossless profile:
 
 ```bash
-bioframe import path/to/source.h5ad out/my_dataset.bioframe \
+c2g import path/to/source.h5ad out/my_dataset.c2g \
   --dataset-id my_dataset \
   --profile minimal
 ```
@@ -94,11 +94,11 @@ bioframe import path/to/source.h5ad out/my_dataset.bioframe \
 Materialize analysis and training layouts only when needed:
 
 ```bash
-bioframe optimize out/my_dataset.bioframe/manifest.json \
+c2g optimize out/my_dataset.c2g/manifest.json \
   --for analysis \
   --metadata-index online
 
-bioframe optimize out/my_dataset.bioframe/manifest.json \
+c2g optimize out/my_dataset.c2g/manifest.json \
   --for training \
   --metadata-columns cell_type,donor_id \
   --split-columns donor_id \
@@ -109,7 +109,7 @@ bioframe optimize out/my_dataset.bioframe/manifest.json \
 Run a compact artifact audit:
 
 ```bash
-bioframe benchmark-artifact out/my_dataset.bioframe/manifest.json \
+c2g benchmark-artifact out/my_dataset.c2g/manifest.json \
   --online-filter-column cell_type \
   --max-selected-cells 256 \
   --training-workers 4 \
@@ -120,14 +120,14 @@ bioframe benchmark-artifact out/my_dataset.bioframe/manifest.json \
 Export back to `.h5ad` and compare structure:
 
 ```bash
-bioframe export-h5ad out/my_dataset.bioframe/manifest.json out/roundtrip.h5ad
-bioframe compare-h5ad-structure path/to/source.h5ad out/roundtrip.h5ad
+c2g export-h5ad out/my_dataset.c2g/manifest.json out/roundtrip.h5ad
+c2g compare-h5ad-structure path/to/source.h5ad out/roundtrip.h5ad
 ```
 
 ## Repository Layout
 
 ```text
-src/bioframe/                 Python package and CLI implementation
+src/                          C2G Python package implementation
 tests/                        Unit and integration tests
 docs/                         Design notes and pressure-test documentation
 examples/                     Tiny fixtures and seed manifests
@@ -155,9 +155,6 @@ release summaries.
 - [Lifecycle Profiles](docs/lifecycle_profiles.md)
 - [Physical Layouts](docs/physical_layouts.md)
 - [Stress Test Spec](docs/stress_test_spec.md)
-- [Delivery Quickstart](docs/delivery_quickstart.md)
-- [Real Public Pressure Test](docs/real_public_pressure_test.md)
-- [DatasetOps Pipeline](docs/datasetops_pipeline.md)
 - [DatasetOps Layered Registry v0](docs/datasetops_layered_registry_v0.md)
 - [Seed Manifests](examples/seed_manifests/README.md)
 

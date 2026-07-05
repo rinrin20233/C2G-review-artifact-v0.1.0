@@ -1,6 +1,6 @@
 # Physical Layouts
 
-BioFrame separates logical truth from physical speed.
+C2G separates logical truth from physical speed.
 
 ## Layout Registry
 
@@ -125,4 +125,4 @@ coordinate-system-aware bounding boxes
 
 ## Foreign Layout
 
-Foreign payloads store source-format objects that BioFrame cannot yet promote. They must be source-mapped and checksumed so round-trip export can remain lossless.
+Foreign payloads store source-format objects that C2G cannot yet promote. They must be source-mapped and checksumed so round-trip export can remain lossless.
