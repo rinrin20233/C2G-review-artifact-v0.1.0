@@ -127,7 +127,7 @@ def build_dashboard(*, release_dirs: list[Path], archive_dirs: list[Path]) -> di
     for record in records:
         status_counts[record["status"]] = status_counts.get(record["status"], 0) + 1
     return {
-        "schema_version": "bioframe.public_collection_operations_dashboard.v1",
+        "schema_version": "c2g.public_collection_operations_dashboard.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "release_count": len(records),
@@ -138,7 +138,7 @@ def build_dashboard(*, release_dirs: list[Path], archive_dirs: list[Path]) -> di
 
 def render_markdown(dashboard: dict[str, Any]) -> str:
     lines = [
-        "# BioFrame Public Collection Operations Dashboard",
+        "# C2G Public Collection Operations Dashboard",
         "",
         f"- Status: `{dashboard.get('status')}`",
         f"- Release count: `{dashboard.get('release_count')}`",

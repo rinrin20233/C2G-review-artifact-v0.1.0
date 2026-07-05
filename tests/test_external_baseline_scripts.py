@@ -2,7 +2,7 @@ import unittest
 
 from scripts.benchmark_spatialdata_baseline import _normalize_xy_columns
 from scripts.benchmark_soma_baseline import _should_use_manual_anndata_view
-from bioframe.dataset import CellSelection
+from c2g.dataset import CellSelection
 
 
 class ExternalBaselineScriptsTest(unittest.TestCase):

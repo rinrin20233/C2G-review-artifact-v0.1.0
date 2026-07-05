@@ -166,7 +166,7 @@ class BafEvalReportTest(unittest.TestCase):
             markdown = module.render_markdown(report)
 
             self.assertEqual(report["status"], "ok")
-            self.assertEqual(report["project_name"], "BioFrame Atlas Foundry")
+            self.assertEqual(report["project_name"], "C2G Atlas Foundry")
             self.assertEqual(report["metrics"]["candidate_count"], 4)
             self.assertEqual(report["metrics"]["license_gate_passed_count"], 2)
             self.assertEqual(report["metrics"]["blocked_count"], 1)

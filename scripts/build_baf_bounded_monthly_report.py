@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build a bounded monthly BioFrame Atlas Foundry run report."""
+"""Build a bounded monthly C2G Atlas Foundry run report."""
 
 from __future__ import annotations
 
@@ -54,8 +54,8 @@ def build_report(run_root: Path, *, version: str, repeat_run_root: Path | None =
 
     repeat = _repeatability(run_root, repeat_run_root, version=version)
     return {
-        "schema_version": "bioframe.atlas_foundry_bounded_monthly_report.v1",
-        "project_name": "BioFrame Atlas Foundry",
+        "schema_version": "c2g.atlas_foundry_bounded_monthly_report.v1",
+        "project_name": "C2G Atlas Foundry",
         "run_root": str(run_root),
         "release_dir": str(release_dir),
         "version": version,
@@ -98,7 +98,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     repeat = report.get("repeatability", {})
     baseline = report.get("baseline_comparison", {})
     lines = [
-        f"# BioFrame Atlas Foundry Bounded Monthly Report {report.get('version')}",
+        f"# C2G Atlas Foundry Bounded Monthly Report {report.get('version')}",
         "",
         f"- Status: `{report.get('status')}`",
         f"- Run root: `{report.get('run_root')}`",

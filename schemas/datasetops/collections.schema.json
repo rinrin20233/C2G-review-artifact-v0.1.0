@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bioframe.dev/schemas/datasetops/collections.schema.json",
-  "title": "BioFrame DatasetOps Collection v0",
+  "$id": "https://c2g.dev/schemas/datasetops/collections.schema.json",
+  "title": "C2G DatasetOps Collection v0",
   "type": "object",
   "required": ["collection_id", "title", "provider", "landing_page"],
   "properties": {

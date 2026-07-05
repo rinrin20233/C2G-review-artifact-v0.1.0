@@ -74,7 +74,7 @@ def build_source_coverage(
         warnings.append(f"configured source family has no release records: {item['source_family']}")
 
     return {
-        "schema_version": "bioframe.public_collection_source_coverage.v1",
+        "schema_version": "c2g.public_collection_source_coverage.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "release_dir": str(release_dir),

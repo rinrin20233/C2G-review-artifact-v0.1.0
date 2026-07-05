@@ -4,17 +4,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from bioframe.benchmark import check_benchmark_readiness
-from bioframe.benchmark import run_analysis_smoke_benchmark, storage_amplification_report
-from bioframe.manifest import validate_manifest
-from bioframe.matrix_store import (
+from c2g.benchmark import check_benchmark_readiness
+from c2g.benchmark import run_analysis_smoke_benchmark, storage_amplification_report
+from c2g.manifest import validate_manifest
+from c2g.matrix_store import (
     read_csc_zarr_feature_slice,
     read_csr_zarr_matrix,
     write_csc_zarr_from_csr_zarr,
     write_csr_zarr,
     write_h5ad_csr_zarr,
 )
-from bioframe.materialize import _write_indexed_frame, materialize_h5ad_analysis
+from c2g.materialize import _write_indexed_frame, materialize_h5ad_analysis
 
 
 class H5adMaterializationTest(unittest.TestCase):
@@ -30,7 +30,7 @@ class H5adMaterializationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "fixture.h5ad"
-            output = root / "bioframe_fixture"
+            output = root / "c2g_fixture"
             adata = ad.AnnData(
                 X=sparse.csr_matrix(np.array([[1, 0], [0, 2]], dtype=np.float32)),
                 obs=pd.DataFrame(
@@ -74,7 +74,7 @@ class H5adMaterializationTest(unittest.TestCase):
             category_source_paths = {
                 entry["source_path"]
                 for entry in manifest["source_maps"]
-                if entry["bioframe_object_type"] == "category_dictionary"
+                if entry["c2g_object_type"] == "category_dictionary"
             }
             self.assertIn("obs/cell_type/categories", category_source_paths)
             readiness = check_benchmark_readiness(manifest, root=output)
@@ -150,8 +150,8 @@ class H5adMaterializationTest(unittest.TestCase):
             )
             adata.write_h5ad(source)
 
-            point_output = root / "point.bioframe"
-            online_output = root / "online.bioframe"
+            point_output = root / "point.c2g"
+            online_output = root / "online.c2g"
             point_result = materialize_h5ad_analysis(
                 source,
                 point_output,

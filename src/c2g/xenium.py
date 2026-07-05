@@ -71,7 +71,7 @@ def xenium_to_h5ad(
     if spatial_key is not None:
         adata.obsm["spatial"] = obs[[spatial_key, _paired_spatial_key(spatial_key)]].to_numpy(dtype="float64")
         adata.obs = adata.obs.drop(columns=[spatial_key, _paired_spatial_key(spatial_key)])
-    adata.uns["bioframe_xenium_import"] = {
+    adata.uns["c2g_xenium_import"] = {
         "dataset_id": dataset_id or xenium_dir.name,
         "source_format": "10x_xenium_output_bundle",
         "matrix_path": str(matrix_path),

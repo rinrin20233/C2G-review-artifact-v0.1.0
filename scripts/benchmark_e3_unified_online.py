@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a unified E3 online-access benchmark across BioFrame and baselines."""
+"""Run a unified E3 online-access benchmark across C2G and baselines."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from bioframe.dataset import CellSelection, open_dataset
-from bioframe.matrix_store import read_csc_zarr_feature_slice, read_csr_zarr_cell_slice
+from c2g.dataset import CellSelection, open_dataset
+from c2g.matrix_store import read_csc_zarr_feature_slice, read_csr_zarr_cell_slice
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -53,7 +53,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     context = _context(ds)
 
     methods: dict[str, Any] = {
-        "bioframe": _benchmark_bioframe(ds, filter_column, filter_value, cell_counts, feature_counts, total, args.warmup),
+        "c2g": _benchmark_c2g(ds, filter_column, filter_value, cell_counts, feature_counts, total, args.warmup),
         "plain_stack": _benchmark_plain(ds, context, filter_column, filter_value, cell_counts, feature_counts, total, args.warmup, rng),
     }
     if args.h5ad:
@@ -84,7 +84,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def _benchmark_bioframe(ds: Any, filter_column: str | None, filter_value: Any, cell_counts: list[int], feature_counts: list[int], total: int, warmup: int) -> dict[str, Any]:
+def _benchmark_c2g(ds: Any, filter_column: str | None, filter_value: Any, cell_counts: list[int], feature_counts: list[int], total: int, warmup: int) -> dict[str, Any]:
     timings = _new_workload_timings(cell_counts, feature_counts)
     for step in range(total):
         keep = step >= warmup
@@ -141,7 +141,7 @@ def _benchmark_plain(ds: Any, context: dict[str, Any], filter_column: str | None
     for step in range(total):
         keep = step >= warmup
         start = perf_counter()
-        _ = pd.read_parquet(obs_path, columns=["obs_id", "__bioframe_order"] if "obs_id" in pd.read_parquet(obs_path).columns else None)
+        _ = pd.read_parquet(obs_path, columns=["obs_id", "__c2g_order"] if "obs_id" in pd.read_parquet(obs_path).columns else None)
         _record(timings, "open_dataset", perf_counter() - start, keep)
         for cell_count in cell_counts:
             start = perf_counter()
@@ -150,8 +150,8 @@ def _benchmark_plain(ds: Any, context: dict[str, Any], filter_column: str | None
             else:
                 selected = obs.head(cell_count)
             _record(timings, f"metadata_filter_{cell_count}", perf_counter() - start, keep, int(len(selected)))
-            if "__bioframe_order" in selected:
-                positions = sorted(int(value) for value in selected["__bioframe_order"].to_numpy()[:cell_count])
+            if "__c2g_order" in selected:
+                positions = sorted(int(value) for value in selected["__c2g_order"].to_numpy()[:cell_count])
                 if positions:
                     row_start, row_stop = min(positions), max(positions) + 1
                 else:
@@ -343,8 +343,8 @@ def _summarize_method(timings: dict[str, dict[str, list[Any]]]) -> dict[str, Any
 
 
 def _head_cells(ds: Any, count: int) -> CellSelection:
-    ordered = ds.obs().sort_values("__bioframe_order", kind="mergesort").head(count)
-    return CellSelection(ids=tuple(str(index) for index in ordered.index), positions=tuple(int(value) for value in ordered["__bioframe_order"]))
+    ordered = ds.obs().sort_values("__c2g_order", kind="mergesort").head(count)
+    return CellSelection(ids=tuple(str(index) for index in ordered.index), positions=tuple(int(value) for value in ordered["__c2g_order"]))
 
 
 def _query_cells_with_fallback(ds: Any, count: int, filters: dict[str, Any]) -> CellSelection:
@@ -357,20 +357,20 @@ def _query_cells_with_fallback(ds: Any, count: int, filters: dict[str, Any]) -> 
     selected = obs
     for column, value in filters.items():
         selected = selected[selected[column] == value]
-    selected = selected.sort_values("__bioframe_order", kind="mergesort").head(count)
-    return CellSelection(ids=tuple(str(index) for index in selected.index), positions=tuple(int(value) for value in selected["__bioframe_order"]))
+    selected = selected.sort_values("__c2g_order", kind="mergesort").head(count)
+    return CellSelection(ids=tuple(str(index) for index in selected.index), positions=tuple(int(value) for value in selected["__c2g_order"]))
 
 
 def _manual_anndata_view(ds: Any, *, cells: CellSelection, features: Any) -> Any:
     import anndata as ad
 
     matrix = ds.X.select(cells=cells, features=features)
-    obs = ds.obs().sort_values("__bioframe_order", kind="mergesort").iloc[list(cells.positions)].copy()
-    var = ds.var().sort_values("__bioframe_order", kind="mergesort").iloc[list(features.positions)].copy()
+    obs = ds.obs().sort_values("__c2g_order", kind="mergesort").iloc[list(cells.positions)].copy()
+    var = ds.var().sort_values("__c2g_order", kind="mergesort").iloc[list(features.positions)].copy()
     return ad.AnnData(
         X=matrix,
-        obs=obs.drop(columns=["__bioframe_order"], errors="ignore"),
-        var=var.drop(columns=["__bioframe_order"], errors="ignore"),
+        obs=obs.drop(columns=["__c2g_order"], errors="ignore"),
+        var=var.drop(columns=["__c2g_order"], errors="ignore"),
     )
 
 
@@ -379,7 +379,7 @@ def _default_filter_column(obs: Any) -> str | None:
         if preferred in obs.columns and len(obs[preferred].dropna()) > 0:
             return preferred
     for column in obs.columns:
-        if column != "__bioframe_order" and len(obs[column].dropna()) > 0:
+        if column != "__c2g_order" and len(obs[column].dropna()) > 0:
             return str(column)
     return None
 

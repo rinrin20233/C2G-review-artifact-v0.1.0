@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from bioframe.interop import InteropPlan, LOSS_POLICIES
+from c2g.interop import InteropPlan, LOSS_POLICIES
 
 
 @dataclass(frozen=True)
@@ -37,9 +37,9 @@ def check_interop_plan(plan: InteropPlan) -> RoundTripGateResult:
 
     payload_ids = {payload.payload_id for payload in plan.foreign_payloads}
     mapped_payload_ids = {
-        entry.bioframe_object_id
+        entry.c2g_object_id
         for entry in plan.source_map
-        if entry.bioframe_object_type == "foreign_payload"
+        if entry.c2g_object_type == "foreign_payload"
     }
     missing_maps = payload_ids - mapped_payload_ids
     if missing_maps:
@@ -52,7 +52,7 @@ def check_interop_plan(plan: InteropPlan) -> RoundTripGateResult:
 
 
 def assert_anndata_equal(left: object, right: object) -> None:
-    """Assert equality for the h5ad structures BioFrame promises to preserve."""
+    """Assert equality for the h5ad structures C2G promises to preserve."""
 
     try:
         import numpy as np

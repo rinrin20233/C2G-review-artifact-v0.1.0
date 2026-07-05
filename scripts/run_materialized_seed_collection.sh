@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${1:-/private/tmp/bioframe_materialized_seed_collection}"
+ROOT="${1:-/private/tmp/c2g_materialized_seed_collection}"
 MONTH="${2:-2026-06}"
 VERSION="${3:-2026.06-materialized-seed}"
 MAX_DOWNLOAD_BYTES="${MAX_DOWNLOAD_BYTES:-10000000}"
@@ -46,7 +46,7 @@ CSV
 
 cat > "$ROOT/watchers/scanpy_pbmc68k/datasets.scanpy.csv" <<CSV
 dataset_id,collection_id,title,domain,study_name,source_format,source_url,landing_page,download_page,license,redistributable,access_type,access_controlled,organism,organism_ontology_id,tissue,disease,sample_type,platform,technology,assay,modalities,has_annotations,reference_genome,matrix_unit,cell_count,feature_count,citation,publication_doi,release,last_updated,license_url,terms_url,notes,priority
-scanpy_10x_pbmc68k_reduced,scanpy_examples,Scanpy bundled 10x PBMC68k reduced h5ad,single_cell_omics,10x PBMC68k reduced Scanpy example,h5ad,https://raw.githubusercontent.com/scverse/scanpy/main/src/scanpy/datasets/10x_pbmc68k_reduced.h5ad,https://scanpy.readthedocs.io/en/stable/generated/scanpy.datasets.pbmc68k_reduced.html,https://github.com/scverse/scanpy/tree/main/src/scanpy/datasets,BSD-3-Clause,true,open,false,human,NCBITaxon:9606,peripheral blood,normal,single cells,10x Genomics,Chromium,single_cell_rna_seq,transcriptomics,true,GRCh38,counts,700,765,10x PBMC68k reduced example distributed with Scanpy; original PBMC 68k dataset from 10x Genomics.,10.1186/s13059-017-1382-0,scanpy-1.12.1,2026-06-17,https://github.com/scverse/scanpy/blob/main/LICENSE,https://github.com/scverse/scanpy,Small real h5ad seed for exercising BioFrame materialized public collection release.,high
+scanpy_10x_pbmc68k_reduced,scanpy_examples,Scanpy bundled 10x PBMC68k reduced h5ad,single_cell_omics,10x PBMC68k reduced Scanpy example,h5ad,https://raw.githubusercontent.com/scverse/scanpy/main/src/scanpy/datasets/10x_pbmc68k_reduced.h5ad,https://scanpy.readthedocs.io/en/stable/generated/scanpy.datasets.pbmc68k_reduced.html,https://github.com/scverse/scanpy/tree/main/src/scanpy/datasets,BSD-3-Clause,true,open,false,human,NCBITaxon:9606,peripheral blood,normal,single cells,10x Genomics,Chromium,single_cell_rna_seq,transcriptomics,true,GRCh38,counts,700,765,10x PBMC68k reduced example distributed with Scanpy; original PBMC 68k dataset from 10x Genomics.,10.1186/s13059-017-1382-0,scanpy-1.12.1,2026-06-17,https://github.com/scverse/scanpy/blob/main/LICENSE,https://github.com/scverse/scanpy,Small real h5ad seed for exercising C2G materialized public collection release.,high
 CSV
 
 cat > "$ROOT/watchers/scanpy_pbmc68k/samples.scanpy.csv" <<CSV
@@ -59,22 +59,22 @@ asset_id,dataset_id,sample_id,asset_type,asset_format,local_path,source_url,sour
 scanpy_10x_pbmc68k_reduced_h5ad,scanpy_10x_pbmc68k_reduced,scanpy_pbmc68k_donor_a,h5ad,h5ad,$SCANPY_PBMC68K_H5AD,https://raw.githubusercontent.com/scverse/scanpy/main/src/scanpy/datasets/10x_pbmc68k_reduced.h5ad,https://github.com/scverse/scanpy/tree/main/src/scanpy/datasets,$SHA256,sha256,$BYTES,open,false,BSD-3-Clause,true,https://github.com/scverse/scanpy/blob/main/LICENSE,https://github.com/scverse/scanpy,true,Real h5ad bundled with Scanpy; source URL retained for recipe reproducibility.
 CSV
 
-PYTHONPATH=src .venv/bin/python -m bioframe.cli datasets-build-layered-catalog \
+PYTHONPATH=src .venv/bin/python -m c2g.cli datasets-build-layered-catalog \
   "$ROOT/watchers/scanpy_pbmc68k/layered_catalog.json" \
   --collections "$ROOT/watchers/scanpy_pbmc68k/collections.scanpy.csv" \
   --datasets "$ROOT/watchers/scanpy_pbmc68k/datasets.scanpy.csv" \
   --samples "$ROOT/watchers/scanpy_pbmc68k/samples.scanpy.csv" \
   --assets "$ROOT/watchers/scanpy_pbmc68k/assets.scanpy.csv"
 
-PYTHONPATH=src .venv/bin/python -m bioframe.cli datasets-watch-cellxgene \
+PYTHONPATH=src .venv/bin/python -m c2g.cli datasets-watch-cellxgene \
   "$ROOT/watchers/cellxgene" \
   --manifest examples/seed_manifests/cellxgene_seed.tsv
 
-PYTHONPATH=src .venv/bin/python -m bioframe.cli datasets-watch-geo \
+PYTHONPATH=src .venv/bin/python -m c2g.cli datasets-watch-geo \
   "$ROOT/watchers/geo" \
   --manifest examples/seed_manifests/geo_spatial_seed.tsv
 
-PYTHONPATH=src .venv/bin/python -m bioframe.cli datasets-run-layered-monthly-release \
+PYTHONPATH=src .venv/bin/python -m c2g.cli datasets-run-layered-monthly-release \
   "$ROOT/datasetops" \
   --month "$MONTH" \
   --version "$VERSION" \

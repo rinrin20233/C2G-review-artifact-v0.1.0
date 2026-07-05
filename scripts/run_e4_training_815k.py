@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run E4 BioFrame training shard benchmark on the CELLxGENE 815k artifact."""
+"""Run E4 C2G training shard benchmark on the CELLxGENE 815k artifact."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from bioframe.manifest import validate_manifest
-from bioframe.training_shards import audit_training_shards, benchmark_training_shards, write_rna_training_shards
+from c2g.manifest import validate_manifest
+from c2g.training_shards import audit_training_shards, benchmark_training_shards, write_rna_training_shards
 
 
 def main(argv: list[str] | None = None) -> int:

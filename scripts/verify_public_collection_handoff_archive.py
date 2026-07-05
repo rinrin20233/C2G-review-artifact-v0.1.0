@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Verify a portable BioFrame public collection handoff archive."""
+"""Verify a portable C2G public collection handoff archive."""
 
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def verify_handoff_archive(archive_report: Path) -> dict[str, Any]:
 
 def _result(archive_report: Path, archive_path: Path, errors: list[str], *, member_count: int = 0) -> dict[str, Any]:
     return {
-        "schema_version": "bioframe.public_collection_handoff_archive_verification.v1",
+        "schema_version": "c2g.public_collection_handoff_archive_verification.v1",
         "status": "ok" if not errors else "failed",
         "created_at": _utc_now(),
         "archive_report": str(archive_report),

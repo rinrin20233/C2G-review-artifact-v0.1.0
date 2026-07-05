@@ -37,7 +37,7 @@ c2g benchmark-online-query atlas.c2g/manifest.json
 ```
 
 `--metadata-index point` is the economical default. It stores `obs_id` and
-`__bioframe_order` for point lookup and matrix-position routing. Use
+`__c2g_order` for point lookup and matrix-position routing. Use
 `--metadata-index online` for hosted atlas browsing: it adds per-column B-tree
 indexes and low-cardinality value-count tables so count+page metadata filters
 avoid full obs scans.

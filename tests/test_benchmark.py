@@ -1,8 +1,8 @@
 import unittest
 from argparse import Namespace
 
-from bioframe.benchmark import check_benchmark_readiness
-from bioframe.cli import _artifact_quality_gates, _e2e_quality_gates, _e2e_summary
+from c2g.benchmark import check_benchmark_readiness
+from c2g.cli import _artifact_quality_gates, _e2e_quality_gates, _e2e_summary
 
 
 class BenchmarkReadinessTest(unittest.TestCase):

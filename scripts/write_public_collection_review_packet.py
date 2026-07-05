@@ -116,7 +116,7 @@ def build_review_packet(run_root: Path, *, month: str, version: str) -> dict[str
     }
     status = "ready_for_curator_review" if all(gates.values()) else "not_ready"
     return {
-        "schema_version": "bioframe.public_collection_review_packet.v1",
+        "schema_version": "c2g.public_collection_review_packet.v1",
         "created_at": _utc_now(),
         "status": status,
         "month": month,

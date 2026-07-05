@@ -55,7 +55,7 @@ def package_release(release_dir: Path, *, output_dir: Path) -> dict[str, Any]:
         for path in file_paths
     ]
     return {
-        "schema_version": "bioframe.publication_archive_manifest.v1",
+        "schema_version": "c2g.publication_archive_manifest.v1",
         "status": "packaged",
         "created_at": _utc_now(),
         "release_version": release_dir.name,

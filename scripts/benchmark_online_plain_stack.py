@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark E3 plain reference stack against BioFrame online API."""
+"""Benchmark E3 plain reference stack against C2G online API."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from bioframe.dataset import CellSelection
-from bioframe.dataset import open_dataset
-from bioframe.matrix_store import read_csc_zarr_feature_slice, read_csr_zarr_cell_slice
+from c2g.dataset import CellSelection
+from c2g.dataset import open_dataset
+from c2g.matrix_store import read_csc_zarr_feature_slice, read_csr_zarr_cell_slice
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -55,7 +55,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     rng = random.Random(args.seed)
     total = max(1, int(args.iterations)) + max(0, int(args.warmup))
     timings: dict[str, list[float]] = {
-        "bioframe_metadata_to_matrix": [],
+        "c2g_metadata_to_matrix": [],
         "plain_parquet_filter": [],
         "plain_duckdb_filter": [],
         "plain_zarr_cell_slice": [],
@@ -70,22 +70,22 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         start = perf_counter()
         try:
             cells = ds.query_cells(limit=int(args.cell_count), **({filter_column: value} if filter_column else {}))
-            bioframe_selection_note = "query_cells"
+            c2g_selection_note = "query_cells"
         except ValueError as exc:
             if "obs_point_lookup_sqlite" not in str(exc):
                 raise
-            ordered = ds.obs().sort_values("__bioframe_order", kind="mergesort").head(int(args.cell_count))
+            ordered = ds.obs().sort_values("__c2g_order", kind="mergesort").head(int(args.cell_count))
             cells = CellSelection(
                 ids=tuple(str(index) for index in ordered.index),
-                positions=tuple(int(value) for value in ordered["__bioframe_order"]),
+                positions=tuple(int(value) for value in ordered["__c2g_order"]),
             )
-            bioframe_selection_note = "head_fallback_missing_obs_point_lookup_sqlite"
+            c2g_selection_note = "head_fallback_missing_obs_point_lookup_sqlite"
         matrix = ds.X.select(cells=cells, features=features)
         _touch_matrix(matrix)
         elapsed = perf_counter() - start
         if keep:
-            timings["bioframe_metadata_to_matrix"].append(elapsed)
-            counts["bioframe_metadata_to_matrix"].append(len(cells))
+            timings["c2g_metadata_to_matrix"].append(elapsed)
+            counts["c2g_metadata_to_matrix"].append(len(cells))
 
         start = perf_counter()
         if filter_column:
@@ -156,8 +156,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         },
         "notes": [
             "Plain reference stack uses Parquet metadata, DuckDB metadata, and Zarr matrix reads without C2G logical/profile API composition.",
-            "BioFrame method composes metadata query and matrix selection through the public Dataset API.",
-            f"BioFrame cell selection path in final iteration: {bioframe_selection_note}.",
+            "C2G method composes metadata query and matrix selection through the public Dataset API.",
+            f"C2G cell selection path in final iteration: {c2g_selection_note}.",
         ],
     }
 
@@ -181,7 +181,7 @@ def render_markdown(result: dict[str, Any]) -> str:
 
 def _default_filter_column(obs: Any) -> str | None:
     for column in obs.columns:
-        if column == "__bioframe_order":
+        if column == "__c2g_order":
             continue
         if len(obs[column].dropna()) > 0:
             return str(column)

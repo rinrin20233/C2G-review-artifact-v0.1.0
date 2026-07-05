@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build a public-facing delta report between two BioFrame collection releases."""
+"""Build a public-facing delta report between two C2G collection releases."""
 
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def build_release_delta(previous_release_dir: Path, current_release_dir: Path) -
     count_keys = sorted(set(previous_counts) | set(current_counts))
 
     return {
-        "schema_version": "bioframe.public_collection_release_delta.v1",
+        "schema_version": "c2g.public_collection_release_delta.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "previous_release": {

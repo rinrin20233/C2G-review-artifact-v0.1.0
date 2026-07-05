@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
             "distributed training communication",
         ],
         "recommended_paper_phrase": (
-            "BioFrame reaches X samples/s for shard read and ragged sparse-token "
+            "C2G reaches X samples/s for shard read and ragged sparse-token "
             "batch assembly; this is a data-loader substrate benchmark, not an "
             "end-to-end model training throughput measurement."
         ),

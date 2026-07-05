@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small cell-centric biological workflow on the Xenium kidney BioFrame."""
+"""Small cell-centric biological workflow on the Xenium kidney C2G."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from bioframe.dataset import open_dataset
+from c2g.dataset import open_dataset
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -67,16 +67,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "provenance": {
             "manifest": str(args.manifest),
             "access_pattern": "spatial_window -> cells -> obs/matrix/transcripts/image_patch",
-            "claim": "C2G/BioFrame composed cell-centric access enables a small ROI/niche readout with provenance-linked matrix, transcript, morphology, and media descriptors.",
+            "claim": "C2G/C2G composed cell-centric access enables a small ROI/niche readout with provenance-linked matrix, transcript, morphology, and media descriptors.",
         },
     }
 
 
 def _selection_from_ids(ds: Any, ids: tuple[str, ...]) -> Any:
-    from bioframe.dataset import CellSelection
+    from c2g.dataset import CellSelection
 
     obs = ds.obs()
-    return CellSelection(ids=ids, positions=tuple(int(obs.loc[cell_id, "__bioframe_order"]) for cell_id in ids))
+    return CellSelection(ids=ids, positions=tuple(int(obs.loc[cell_id, "__c2g_order"]) for cell_id in ids))
 
 
 def _numeric_columns(frame: Any, columns: list[str]) -> dict[str, dict[str, float]]:

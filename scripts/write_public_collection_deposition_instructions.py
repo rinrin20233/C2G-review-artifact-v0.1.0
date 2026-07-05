@@ -120,7 +120,7 @@ def build_deposition_instructions(
         ),
     }
     return {
-        "schema_version": "bioframe.public_collection_deposition_instructions.v1",
+        "schema_version": "c2g.public_collection_deposition_instructions.v1",
         "status": "ready",
         "created_at": _utc_now(),
         "release_version": release_version,

@@ -85,7 +85,7 @@ def build_approval(release_dir: Path, *, reviewer: str, notes: str, decision: st
 
     status = "approved" if decision == "approved_for_mirroring" else "rejected"
     return {
-        "schema_version": "bioframe.publication_approval.v1",
+        "schema_version": "c2g.publication_approval.v1",
         "status": status,
         "decision": decision,
         "approved_at": _utc_now(),

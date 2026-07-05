@@ -9,7 +9,7 @@ from pathlib import Path
 
 from argparse import Namespace
 
-from bioframe.cli import (
+from c2g.cli import (
     _benchmark_discovered_h5ad,
     _accept_delivery_release,
     _audit_delivery_acceptance_spec,
@@ -56,8 +56,8 @@ from bioframe.cli import (
     _summarize_deliveries,
     _write_delivery_acceptance_spec,
 )
-from bioframe.h5ad import inspect_h5ad
-from bioframe.roundtrip import check_interop_plan
+from c2g.h5ad import inspect_h5ad
+from c2g.roundtrip import check_interop_plan
 
 
 class RealH5adInspectTest(unittest.TestCase):
@@ -391,7 +391,7 @@ class RealH5adInspectTest(unittest.TestCase):
                 code = _benchmark_discovered_h5ad(
                     Namespace(
                         roots=[root],
-                        output_dir=root / "out.bioframe",
+                        output_dir=root / "out.c2g",
                         min_size_bytes=0,
                         min_obs=1,
                         min_vars=1,
@@ -446,7 +446,7 @@ class RealH5adInspectTest(unittest.TestCase):
     def test_deliver_h5ad_reports_no_candidate_without_creating_artifact(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            output_dir = root / "out.bioframe"
+            output_dir = root / "out.c2g"
             output = root / "deliver_no_candidate.json"
             summary_json = root / "deliver_no_candidate_summary.json"
             summary_md = root / "deliver_no_candidate_summary.md"
@@ -474,7 +474,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(summary["status"], "no_candidate")
             self.assertEqual(summary["delivery_mode"], "discovery_only")
             self.assertIn("python_version", summary["runtime_environment"])
-            self.assertIn("BioFrame Delivery Summary", summary_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Summary", summary_md.read_text(encoding="utf-8"))
 
     def test_deliver_h5ad_refuses_when_min_free_space_is_unmet(self):
         try:
@@ -487,7 +487,7 @@ class RealH5adInspectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "delivery_fixture.h5ad"
-            output_dir = root / "delivery.bioframe"
+            output_dir = root / "delivery.c2g"
             report_path = root / "delivery_report.json"
             summary_json = root / "delivery_summary.json"
             ad.AnnData(
@@ -529,7 +529,7 @@ class RealH5adInspectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "delivery_fixture.h5ad"
-            output_dir = root / "delivery.bioframe"
+            output_dir = root / "delivery.c2g"
             report_path = root / "delivery_report.json"
             reuse_report_path = root / "delivery_reuse_report.json"
             summary_json = root / "delivery_summary.json"
@@ -606,7 +606,7 @@ class RealH5adInspectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "minimal_profile_fixture.h5ad"
-            output_dir = root / "minimal_profile.bioframe"
+            output_dir = root / "minimal_profile.c2g"
             report_path = root / "minimal_profile_report.json"
             summary_json = root / "minimal_profile_summary.json"
             summary_md = root / "minimal_profile_summary.md"
@@ -740,7 +740,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(rendered["gate"]["status"], "not_requested")
             self.assertEqual(rendered["quality_status_counts"], {"pass": 2})
             text = dashboard_md.read_text(encoding="utf-8")
-            self.assertIn("BioFrame Delivery Dashboard", text)
+            self.assertIn("C2G Delivery Dashboard", text)
             self.assertIn("h5ad_815k", text)
             self.assertIn("xenium_1m", text)
             self.assertIn("## Runtime", text)
@@ -860,7 +860,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(code, 0)
             report = json.loads(output_json.read_text(encoding="utf-8"))
             self.assertEqual(report["status"], "pass")
-            self.assertIn("BioFrame Delivery Drift Audit", output_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Drift Audit", output_md.read_text(encoding="utf-8"))
 
     def test_audit_delivery_baseline_uses_manifest_and_detects_tampering(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -926,7 +926,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(code, 0)
             rendered = json.loads(output_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["baseline_manifest_status"], "pass")
-            self.assertIn("BioFrame Delivery Drift Audit", output_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Drift Audit", output_md.read_text(encoding="utf-8"))
 
             tampered_dashboard = json.loads((baseline_dir / "delivery_dashboard.json").read_text(encoding="utf-8"))
             tampered_dashboard["dataset_count"] = 2
@@ -982,7 +982,7 @@ class RealH5adInspectTest(unittest.TestCase):
             source_audit.write_text(
                 json.dumps(
                     {
-                        "schema_version": "bioframe.delivery_source_audit.v1",
+                        "schema_version": "c2g.delivery_source_audit.v1",
                         "dataset_id": "fixture",
                         "status": "pass",
                         "include_sha256": False,
@@ -1061,12 +1061,12 @@ class RealH5adInspectTest(unittest.TestCase):
             rendered = json.loads(output_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["release_id"], "test-release")
             self.assertEqual(rendered["bundle_artifacts"][0]["bundle_relative_path"], "artifacts/dashboard.json")
-            self.assertIn("BioFrame Delivery Evidence Index", output_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Evidence Index", output_md.read_text(encoding="utf-8"))
             self.assertTrue((bundle_dir / "delivery_evidence.json").exists())
             self.assertTrue((bundle_dir / "delivery_evidence.md").exists())
             self.assertTrue((bundle_dir / "delivery_acceptance_spec.json").exists())
             bundle_readme = (bundle_dir / "README.md").read_text(encoding="utf-8")
-            self.assertIn("BioFrame Delivery Evidence Bundle", bundle_readme)
+            self.assertIn("C2G Delivery Evidence Bundle", bundle_readme)
             self.assertIn("verify-delivery-package . --require-no-warnings", bundle_readme)
             self.assertIn("verify-delivery-evidence delivery_evidence.json", bundle_readme)
             self.assertIn("accept-delivery-release-spec delivery_acceptance_spec.json", bundle_readme)
@@ -1141,7 +1141,7 @@ class RealH5adInspectTest(unittest.TestCase):
                     )
             )
             self.assertEqual(verify_code, 1)
-            self.assertIn("BioFrame Delivery Evidence Verification", verification_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Evidence Verification", verification_md.read_text(encoding="utf-8"))
             self.assertIn("bundle acceptance", verification_md.read_text(encoding="utf-8"))
 
     def test_archive_delivery_evidence_writes_verified_tarball(self):
@@ -1210,7 +1210,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(archive_code, 0)
             rendered = json.loads(archive_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["status"], "pass")
-            self.assertIn("BioFrame Delivery Evidence Archive", archive_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Evidence Archive", archive_md.read_text(encoding="utf-8"))
 
     def test_verify_delivery_evidence_archive_replays_bundle_verification(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -1286,7 +1286,7 @@ class RealH5adInspectTest(unittest.TestCase):
             rendered = json.loads(verification_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["status"], "pass")
             self.assertEqual(rendered["bundle_acceptance_status"], "pass")
-            self.assertIn("BioFrame Delivery Evidence Archive Verification", verification_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Evidence Archive Verification", verification_md.read_text(encoding="utf-8"))
             self.assertIn("bundle acceptance", verification_md.read_text(encoding="utf-8"))
 
     def test_verify_delivery_evidence_archive_rejects_unsafe_member_paths(self):
@@ -1390,7 +1390,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(code, 0)
             rendered = json.loads(acceptance_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["status"], "pass")
-            self.assertIn("BioFrame Delivery Acceptance", acceptance_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Acceptance", acceptance_md.read_text(encoding="utf-8"))
 
             warning_dashboard = root / "warning_dashboard.json"
             warning_dashboard.write_text(
@@ -1469,7 +1469,7 @@ class RealH5adInspectTest(unittest.TestCase):
             spec_json.write_text(
                 json.dumps(
                     {
-                        "schema_version": "bioframe.delivery_acceptance_spec.v1",
+                        "schema_version": "c2g.delivery_acceptance_spec.v1",
                         "release_id": "accept-spec-release",
                         "require_no_warnings": False,
                         "artifacts": {
@@ -1499,10 +1499,10 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(code, 0)
             rendered = json.loads(acceptance_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["status"], "pass")
-            self.assertIn("BioFrame Delivery Acceptance", acceptance_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Acceptance", acceptance_md.read_text(encoding="utf-8"))
 
             bad_spec = root / "bad_spec.json"
-            bad_spec.write_text(json.dumps({"schema_version": "bioframe.delivery_acceptance_spec.v1"}), encoding="utf-8")
+            bad_spec.write_text(json.dumps({"schema_version": "c2g.delivery_acceptance_spec.v1"}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 _build_delivery_acceptance_report_from_spec(bad_spec)
 
@@ -1530,7 +1530,7 @@ class RealH5adInspectTest(unittest.TestCase):
             spec_json.write_text(
                 json.dumps(
                     {
-                        "schema_version": "bioframe.delivery_acceptance_spec.v1",
+                        "schema_version": "c2g.delivery_acceptance_spec.v1",
                         "release_id": "real-public-pressure",
                         "require_no_warnings": False,
                         "artifacts": {"dashboard": "dashboard.json"},
@@ -1551,7 +1551,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertTrue(report["promoted"])
             baseline_dashboard = baseline_dir / "delivery_dashboard.json"
             manifest = json.loads((baseline_dir / "baseline_manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["schema_version"], "bioframe.delivery_baseline.v1")
+            self.assertEqual(manifest["schema_version"], "c2g.delivery_baseline.v1")
             self.assertEqual(manifest["dataset_ids"], ["cellxgene_real_815k"])
             self.assertEqual(manifest["dashboard_sha256"], hashlib.sha256(baseline_dashboard.read_bytes()).hexdigest())
 
@@ -1582,7 +1582,7 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(code, 0)
             rendered = json.loads(output_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["status"], "pass")
-            self.assertIn("BioFrame Delivery Baseline Promotion", output_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Baseline Promotion", output_md.read_text(encoding="utf-8"))
 
             warning_dashboard = root / "warning_dashboard.json"
             warning_dashboard.write_text(
@@ -1715,7 +1715,7 @@ class RealH5adInspectTest(unittest.TestCase):
             spec_json.write_text(
                 json.dumps(
                     {
-                        "schema_version": "bioframe.delivery_acceptance_spec.v1",
+                        "schema_version": "c2g.delivery_acceptance_spec.v1",
                         "release_id": "audit-release",
                         "artifacts": {
                             "dashboard": "dashboard.json",
@@ -1737,13 +1737,13 @@ class RealH5adInspectTest(unittest.TestCase):
             self.assertEqual(code, 0)
             rendered = json.loads(audit_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["status"], "pass")
-            self.assertIn("BioFrame Delivery Acceptance Spec Audit", audit_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Acceptance Spec Audit", audit_md.read_text(encoding="utf-8"))
 
             bad_spec = root / "bad_acceptance_spec.json"
             bad_spec.write_text(
                 json.dumps(
                     {
-                        "schema_version": "bioframe.delivery_acceptance_spec.v1",
+                        "schema_version": "c2g.delivery_acceptance_spec.v1",
                         "artifacts": {"expected_archive_sha256": "bad"},
                     }
                 ),
@@ -1886,7 +1886,7 @@ class RealH5adInspectTest(unittest.TestCase):
             rendered = json.loads(package_json.read_text(encoding="utf-8"))
             self.assertEqual(rendered["package_kind"], "archive")
             package_rendered = package_md.read_text(encoding="utf-8")
-            self.assertIn("BioFrame Delivery Package Verification", package_rendered)
+            self.assertIn("C2G Delivery Package Verification", package_rendered)
             self.assertIn("Verification Details", package_rendered)
             self.assertIn("bundle acceptance", package_rendered)
             self.assertIn("member count", package_rendered)
@@ -2176,7 +2176,7 @@ class RealH5adInspectTest(unittest.TestCase):
             source_audit.write_text(
                 json.dumps(
                     {
-                        "schema_version": "bioframe.delivery_source_audit.v1",
+                        "schema_version": "c2g.delivery_source_audit.v1",
                         "dataset_id": "fixture",
                         "status": "pass",
                         "include_sha256": False,
@@ -2403,7 +2403,7 @@ class RealH5adInspectTest(unittest.TestCase):
 
     def test_delivery_release_summary_comparison_gates_regressions(self):
         baseline = {
-            "schema_version": "bioframe.delivery_release_summary.v1",
+            "schema_version": "c2g.delivery_release_summary.v1",
             "release_id": "baseline",
             "observed_sha256": "a" * 64,
             "source_audits": [

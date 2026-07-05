@@ -280,7 +280,7 @@ def fetch_cellxgene_census_h5ad(
             )
         timings["anndata_export"] = perf_counter() - start
 
-    adata.uns["bioframe_cellxgene_import"] = {
+    adata.uns["c2g_cellxgene_import"] = {
         "source": "CELLxGENE Census",
         "census_version": census_version,
         "organism": organism,

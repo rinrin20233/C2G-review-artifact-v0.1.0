@@ -82,7 +82,7 @@ def generate_synthetic_h5ad(
     adata.uns["synthetic"] = {
         "seed": seed,
         "density": density,
-        "note": "Generated for BioFrame pressure-test staging.",
+        "note": "Generated for C2G pressure-test staging.",
     }
 
     path.parent.mkdir(parents=True, exist_ok=True)

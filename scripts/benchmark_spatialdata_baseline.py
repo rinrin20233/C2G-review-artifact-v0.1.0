@@ -11,7 +11,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from bioframe.dataset import open_dataset
+from c2g.dataset import open_dataset
 
 
 def main(argv: list[str] | None = None) -> int:

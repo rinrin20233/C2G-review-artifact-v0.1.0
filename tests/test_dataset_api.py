@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import bioframe as bf
-from bioframe.materialize import materialize_h5ad_analysis
+import c2g as bf
+from c2g.materialize import materialize_h5ad_analysis
 
 
 class DatasetApiTest(unittest.TestCase):
@@ -19,7 +19,7 @@ class DatasetApiTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "source.h5ad"
-            output = root / "dataset.bioframe"
+            output = root / "dataset.c2g"
             adata = ad.AnnData(
                 X=sparse.csr_matrix(
                     np.array(
@@ -141,7 +141,7 @@ class DatasetApiTest(unittest.TestCase):
             self.assertEqual(radius_neighbors["cell_id"].tolist(), ["cell_a"])
             spatial_graph = ds.spatial.neighbors(radius=30.0, key="spatial_neighbors")
             self.assertEqual(spatial_graph["artifact_type"], "graph")
-            self.assertEqual(spatial_graph["result_registry"], "bioframe.spatial.graphs")
+            self.assertEqual(spatial_graph["result_registry"], "c2g.spatial.graphs")
             self.assertIn("spatial_neighbors", ds.graphs.keys())
             spatial_graph_neighbors = ds.graphs.neighbors("spatial_neighbors", "cell_c", top_n=1)
             self.assertEqual(spatial_graph_neighbors.iloc[0]["cell_id"], "cell_a")
@@ -214,84 +214,84 @@ class DatasetApiTest(unittest.TestCase):
             hvg = ds.pp.highly_variable_genes(
                 input_layer="log1p",
                 n_top_genes=2,
-                key="bioframe_hvg",
+                key="c2g_hvg",
             )
             self.assertEqual(hvg["artifact_type"], "feature_selection")
             self.assertEqual(hvg["n_selected"], 2)
-            self.assertIn("bioframe_hvg", ds.var().columns)
+            self.assertIn("c2g_hvg", ds.var().columns)
 
-            pca = ds.tl.pca(input_layer="log1p", n_components=2, key="X_pca_bioframe")
+            pca = ds.tl.pca(input_layer="log1p", n_components=2, key="X_pca_c2g")
             self.assertEqual(pca["artifact_type"], "embedding")
-            self.assertIn("X_pca_bioframe", ds.embeddings.keys())
-            self.assertEqual(ds.embeddings.read("X_pca_bioframe").shape, (3, 2))
+            self.assertIn("X_pca_c2g", ds.embeddings.keys())
+            self.assertEqual(ds.embeddings.read("X_pca_c2g").shape, (3, 2))
 
             umap = ds.tl.umap(
-                embedding_key="X_pca_bioframe",
+                embedding_key="X_pca_c2g",
                 n_components=2,
                 n_neighbors=2,
-                key="X_umap_bioframe",
+                key="X_umap_c2g",
                 random_state=2,
             )
             self.assertEqual(umap["artifact_type"], "embedding")
-            self.assertIn("X_umap_bioframe", ds.embeddings.keys())
-            self.assertEqual(ds.embeddings.read("X_umap_bioframe").shape, (3, 2))
+            self.assertIn("X_umap_c2g", ds.embeddings.keys())
+            self.assertEqual(ds.embeddings.read("X_umap_c2g").shape, (3, 2))
 
-            graph = ds.tl.neighbors(embedding_key="X_pca_bioframe", n_neighbors=1, key="bioframe_neighbors")
+            graph = ds.tl.neighbors(embedding_key="X_pca_c2g", n_neighbors=1, key="c2g_neighbors")
             self.assertEqual(graph["artifact_type"], "graph")
-            self.assertIn("bioframe_neighbors", ds.graphs.keys())
-            self.assertGreater(ds.graphs.metadata("bioframe_neighbors")["nnz"], 0)
+            self.assertIn("c2g_neighbors", ds.graphs.keys())
+            self.assertGreater(ds.graphs.metadata("c2g_neighbors")["nnz"], 0)
 
             clustering = ds.tl.cluster(
-                embedding_key="X_pca_bioframe",
+                embedding_key="X_pca_c2g",
                 n_clusters=2,
-                key="bioframe_clusters",
+                key="c2g_clusters",
                 random_state=2,
             )
             self.assertEqual(clustering["artifact_type"], "clustering")
-            self.assertIn("bioframe_clusters", ds.clusterings.keys())
-            self.assertEqual(len(ds.clusterings.read("bioframe_clusters")), 3)
-            self.assertIn("bioframe_clusters", ds.obs().columns)
+            self.assertIn("c2g_clusters", ds.clusterings.keys())
+            self.assertEqual(len(ds.clusterings.read("c2g_clusters")), 3)
+            self.assertIn("c2g_clusters", ds.obs().columns)
 
             leiden = ds.tl.leiden(
-                embedding_key="X_pca_bioframe",
-                graph_key="bioframe_neighbors",
-                key="bioframe_leiden",
+                embedding_key="X_pca_c2g",
+                graph_key="c2g_neighbors",
+                key="c2g_leiden",
                 fallback_n_clusters=2,
                 random_state=2,
             )
             self.assertEqual(leiden["artifact_type"], "clustering")
             self.assertIn(leiden["method"], {"leiden", "leiden_fallback_kmeans"})
-            self.assertIn("bioframe_leiden", ds.clusterings.keys())
+            self.assertIn("c2g_leiden", ds.clusterings.keys())
 
             louvain = ds.tl.louvain(
-                embedding_key="X_pca_bioframe",
-                graph_key="bioframe_neighbors",
-                key="bioframe_louvain",
+                embedding_key="X_pca_c2g",
+                graph_key="c2g_neighbors",
+                key="c2g_louvain",
                 fallback_n_clusters=2,
                 random_state=2,
             )
             self.assertEqual(louvain["artifact_type"], "clustering")
             self.assertIn(louvain["method"], {"louvain", "louvain_fallback_kmeans"})
-            self.assertIn("bioframe_louvain", ds.clusterings.keys())
+            self.assertIn("c2g_louvain", ds.clusterings.keys())
 
             markers = ds.tl.rank_genes_groups(
-                groupby="bioframe_clusters",
+                groupby="c2g_clusters",
                 input_layer="log1p",
-                key="bioframe_rank_genes_groups",
+                key="c2g_rank_genes_groups",
                 top_n=2,
             )
             self.assertEqual(markers["artifact_type"], "marker_table")
-            self.assertIn("bioframe_rank_genes_groups", ds.markers.keys())
-            self.assertLessEqual(len(ds.markers.read("bioframe_rank_genes_groups")), 4)
+            self.assertIn("c2g_rank_genes_groups", ds.markers.keys())
+            self.assertLessEqual(len(ds.markers.read("c2g_rank_genes_groups")), 4)
 
             marker_alias = ds.tl.marker(
-                groupby="bioframe_clusters",
+                groupby="c2g_clusters",
                 input_layer="log1p",
-                key="bioframe_marker_alias",
+                key="c2g_marker_alias",
                 top_n=1,
             )
             self.assertEqual(marker_alias["artifact_type"], "marker_table")
-            self.assertIn("bioframe_marker_alias", ds.markers.keys())
+            self.assertIn("c2g_marker_alias", ds.markers.keys())
 
             annotation = ds.tl.annotate_cells(
                 {
@@ -299,14 +299,14 @@ class DatasetApiTest(unittest.TestCase):
                     "type_gene_1": ["gene_1"],
                 },
                 input_layer="log1p",
-                key="bioframe_annotation",
+                key="c2g_annotation",
             )
             self.assertEqual(annotation["artifact_type"], "cell_annotation")
-            self.assertIn("bioframe_annotation", ds.obs().columns)
+            self.assertIn("c2g_annotation", ds.obs().columns)
             self.assertTrue(
                 any(
                     artifact.get("artifact_type") == "cell_annotation"
-                    and artifact.get("column") == "bioframe_annotation"
+                    and artifact.get("column") == "c2g_annotation"
                     for artifact in ds.manifest.get("analysis_artifacts", [])
                 )
             )
@@ -316,59 +316,59 @@ class DatasetApiTest(unittest.TestCase):
                     "pathway_a": ["gene_3", "gene_2"],
                     "pathway_b": ["missing_gene"],
                 },
-                groupby="bioframe_annotation",
+                groupby="c2g_annotation",
                 input_layer="log1p",
-                key="bioframe_pathway",
+                key="c2g_pathway",
             )
             self.assertEqual(pathway["artifact_type"], "pathway_enrichment")
             self.assertGreaterEqual(pathway["n_rows"], 2)
-            self.assertIn("pathways/bioframe_pathway", ds.results.keys())
-            self.assertGreaterEqual(len(ds.results.read("bioframe_pathway")), 2)
+            self.assertIn("pathways/c2g_pathway", ds.results.keys())
+            self.assertGreaterEqual(len(ds.results.read("c2g_pathway")), 2)
 
             communication = ds.tl.cell_communication(
                 [("gene_3", "gene_2"), {"ligand": "gene_1", "receptor": "missing_gene"}],
-                groupby="bioframe_annotation",
+                groupby="c2g_annotation",
                 input_layer="log1p",
-                key="bioframe_communication",
+                key="c2g_communication",
             )
             self.assertEqual(communication["artifact_type"], "cell_communication")
             self.assertGreaterEqual(communication["n_rows"], 2)
-            self.assertIn("communication/bioframe_communication", ds.results.keys())
-            self.assertGreaterEqual(len(ds.results.read("bioframe_communication")), 2)
+            self.assertIn("communication/c2g_communication", ds.results.keys())
+            self.assertGreaterEqual(len(ds.results.read("c2g_communication")), 2)
 
             niche = ds.tl.spatial_niche(
-                cell_type_column="bioframe_annotation",
+                cell_type_column="c2g_annotation",
                 k=1,
-                key="bioframe_spatial_niche",
+                key="c2g_spatial_niche",
                 n_niches=2,
                 random_state=2,
             )
             self.assertEqual(niche["artifact_type"], "spatial_niche")
-            self.assertIn("bioframe_spatial_niche", ds.obs().columns)
+            self.assertIn("c2g_spatial_niche", ds.obs().columns)
             self.assertTrue(
                 any(
                     artifact.get("artifact_type") == "spatial_niche"
                     for artifact in ds.manifest.get("analysis_artifacts", [])
                 )
             )
-            self.assertEqual(len(ds.results.read("bioframe_spatial_niche_composition")), 3)
+            self.assertEqual(len(ds.results.read("c2g_spatial_niche_composition")), 3)
 
             refreshed = bf.open(output)
             self.assertIn("log1p", refreshed.layers.keys())
-            self.assertIn("X_pca_bioframe", refreshed.embeddings.keys())
-            self.assertIn("X_umap_bioframe", refreshed.embeddings.keys())
-            self.assertIn("bioframe_neighbors", refreshed.graphs.keys())
+            self.assertIn("X_pca_c2g", refreshed.embeddings.keys())
+            self.assertIn("X_umap_c2g", refreshed.embeddings.keys())
+            self.assertIn("c2g_neighbors", refreshed.graphs.keys())
             self.assertIn("spatial_neighbors", refreshed.graphs.keys())
             self.assertTrue(refreshed.spatial.has_index())
             self.assertEqual(refreshed.spatial.window(0, 0, 35, 45).ids, ("cell_c", "cell_a"))
-            self.assertIn("bioframe_clusters", refreshed.clusterings.keys())
-            self.assertIn("bioframe_leiden", refreshed.clusterings.keys())
-            self.assertIn("bioframe_louvain", refreshed.clusterings.keys())
-            self.assertIn("bioframe_annotation", refreshed.obs().columns)
-            self.assertIn("bioframe_spatial_niche", refreshed.obs().columns)
-            self.assertIn("bioframe_rank_genes_groups", refreshed.markers.keys())
-            self.assertIn("bioframe_marker_alias", refreshed.markers.keys())
-            self.assertIn("pathways/bioframe_pathway", refreshed.results.keys())
+            self.assertIn("c2g_clusters", refreshed.clusterings.keys())
+            self.assertIn("c2g_leiden", refreshed.clusterings.keys())
+            self.assertIn("c2g_louvain", refreshed.clusterings.keys())
+            self.assertIn("c2g_annotation", refreshed.obs().columns)
+            self.assertIn("c2g_spatial_niche", refreshed.obs().columns)
+            self.assertIn("c2g_rank_genes_groups", refreshed.markers.keys())
+            self.assertIn("c2g_marker_alias", refreshed.markers.keys())
+            self.assertIn("pathways/c2g_pathway", refreshed.results.keys())
 
             shard_result = refreshed.training.write_shards(
                 shard_size=2,

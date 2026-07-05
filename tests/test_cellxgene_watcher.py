@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from bioframe.watchers.cellxgene import (
+from c2g.watchers.cellxgene import (
     cellxgene_discover_api_manifest_rows,
     export_cellxgene_discover_api_manifest,
     watch_cellxgene_offline,
@@ -193,7 +193,7 @@ class CellxgeneWatcherTest(unittest.TestCase):
                     }
                 raise AssertionError(url)
 
-            with mock.patch("bioframe.watchers.cellxgene._fetch_json", side_effect=fake_fetch):
+            with mock.patch("c2g.watchers.cellxgene._fetch_json", side_effect=fake_fetch):
                 result = export_cellxgene_discover_api_manifest(
                     output,
                     api_url="https://api.example.org/collections",

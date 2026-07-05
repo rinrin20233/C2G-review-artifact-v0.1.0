@@ -44,7 +44,7 @@ class Bibm2026ExperimentAuditTest(unittest.TestCase):
             }
             e2 = {
                 "dataset_id": "fixture",
-                "methods": {"bioframe_indexed": {}, "duckdb_parquet_scan": {}},
+                "methods": {"c2g_indexed": {}, "duckdb_parquet_scan": {}},
                 "baselines": {"spatialdata": {"status": "not_run"}},
                 "parameters": {},
                 "agreement": {},

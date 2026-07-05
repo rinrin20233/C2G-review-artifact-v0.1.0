@@ -18,7 +18,7 @@ def main() -> None:
     parser.add_argument("--archive-dir", action="append", type=Path, default=[])
     parser.add_argument("--release-delta", action="append", type=Path, default=[])
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--title", default="BioFrame Public Collection")
+    parser.add_argument("--title", default="C2G Public Collection")
     args = parser.parse_args()
 
     report = refresh_public_registry(
@@ -53,7 +53,7 @@ def refresh_public_registry(
     archive_dirs: list[Path],
     release_deltas: list[Path],
     output_dir: Path,
-    title: str = "BioFrame Public Collection",
+    title: str = "C2G Public Collection",
 ) -> dict[str, Any]:
     if not publication_records and not release_dirs and not archive_dirs and not release_deltas:
         raise ValueError("at least one publication record, release dir, archive dir, or release delta is required")
@@ -131,7 +131,7 @@ def refresh_public_registry(
     artifacts["public_registry_verification"] = str(verification_json)
 
     return {
-        "schema_version": "bioframe.public_collection_registry_refresh.v1",
+        "schema_version": "c2g.public_collection_registry_refresh.v1",
         "status": "ok" if verification.get("status") == "ok" else "failed",
         "created_at": _utc_now(),
         "inputs": {

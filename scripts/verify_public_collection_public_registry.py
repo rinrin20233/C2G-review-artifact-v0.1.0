@@ -75,7 +75,7 @@ def verify_public_registry(public_registry_dir: Path) -> dict[str, Any]:
 
     status = "ok" if not errors else "failed"
     return {
-        "schema_version": "bioframe.public_collection_public_registry_verification.v1",
+        "schema_version": "c2g.public_collection_public_registry_verification.v1",
         "status": status,
         "created_at": _utc_now(),
         "public_registry_dir": str(public_registry_dir),
@@ -100,7 +100,7 @@ def verify_public_registry(public_registry_dir: Path) -> dict[str, Any]:
 
 
 def _verify_portal_schema(portal: dict[str, Any], errors: list[str]) -> None:
-    if portal.get("schema_version") != "bioframe.public_collection_portal_manifest.v1":
+    if portal.get("schema_version") != "c2g.public_collection_portal_manifest.v1":
         errors.append("portal manifest has unexpected schema_version")
     if portal.get("status") != "ok":
         errors.append(f"portal manifest status is not ok: {portal.get('status')}")
@@ -218,7 +218,7 @@ def _verify_published_release_records(portal: dict[str, Any], *, errors: list[st
 
 
 def _verify_dashboard(dashboard: dict[str, Any], *, errors: list[str]) -> None:
-    if dashboard.get("schema_version") != "bioframe.public_collection_operations_dashboard.v1":
+    if dashboard.get("schema_version") != "c2g.public_collection_operations_dashboard.v1":
         errors.append("operations dashboard has unexpected schema_version")
     if dashboard.get("status") != "ok":
         errors.append(f"operations dashboard status is not ok: {dashboard.get('status')}")
@@ -228,7 +228,7 @@ def _verify_dashboard(dashboard: dict[str, Any], *, errors: list[str]) -> None:
 
 
 def _verify_registry(registry: dict[str, Any], *, errors: list[str]) -> None:
-    if registry.get("schema_version") != "bioframe.public_collection_registry.v1":
+    if registry.get("schema_version") != "c2g.public_collection_registry.v1":
         errors.append("public registry has unexpected schema_version")
     if registry.get("status") != "ok":
         errors.append(f"public registry status is not ok: {registry.get('status')}")
@@ -251,7 +251,7 @@ def _verify_release_history(
     refresh_report: dict[str, Any],
     errors: list[str],
 ) -> None:
-    if release_history.get("schema_version") != "bioframe.public_collection_release_history.v1":
+    if release_history.get("schema_version") != "c2g.public_collection_release_history.v1":
         errors.append("release history has unexpected schema_version")
     if release_history.get("status") != "ok":
         errors.append(f"release history status is not ok: {release_history.get('status')}")
@@ -319,7 +319,7 @@ def _verify_refresh_report(
     release_history: dict[str, Any],
     errors: list[str],
 ) -> None:
-    if refresh_report.get("schema_version") != "bioframe.public_collection_registry_refresh.v1":
+    if refresh_report.get("schema_version") != "c2g.public_collection_registry_refresh.v1":
         errors.append("registry refresh report has unexpected schema_version")
     if refresh_report.get("status") != "ok":
         errors.append(f"registry refresh report status is not ok: {refresh_report.get('status')}")

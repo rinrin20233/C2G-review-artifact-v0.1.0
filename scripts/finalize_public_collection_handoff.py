@@ -120,7 +120,7 @@ def finalize_handoff(
     release_completion_md_path.write_text(completion_module.render_markdown(release_completion), encoding="utf-8")
 
     return {
-        "schema_version": "bioframe.public_collection_handoff_finalize_report.v1",
+        "schema_version": "c2g.public_collection_handoff_finalize_report.v1",
         "status": release_completion["status"],
         "release_version": release_version,
         "require_published": require_published,

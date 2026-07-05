@@ -75,7 +75,7 @@ jobs:
           version = (os.environ.get("INPUT_VERSION") or "").strip() or f"{month.replace('-', '.')}-public-collection"
           print(f"month={month}")
           print(f"version={version}")
-          print(f"root=/tmp/bioframe_public_collection_{month.replace('-', '_')}")
+          print(f"root=/tmp/c2g_public_collection_{month.replace('-', '_')}")
           PY
 
       - name: Run monthly public collection
@@ -129,7 +129,7 @@ jobs:
       - name: Upload public collection artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: bioframe-public-collection-${{ steps.vars.outputs.version }}
+          name: c2g-public-collection-${{ steps.vars.outputs.version }}
           path: |
             ${{ steps.vars.outputs.root }}/config.json
             ${{ steps.vars.outputs.root }}/run/source_strategy.json

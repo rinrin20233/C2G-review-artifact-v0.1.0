@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bioframe.dev/schemas/datasetops/samples.schema.json",
-  "title": "BioFrame DatasetOps Sample v0",
+  "$id": "https://c2g.dev/schemas/datasetops/samples.schema.json",
+  "title": "C2G DatasetOps Sample v0",
   "type": "object",
   "required": ["sample_id", "dataset_id"],
   "properties": {

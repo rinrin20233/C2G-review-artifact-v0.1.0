@@ -5,12 +5,12 @@ from contextlib import redirect_stderr, redirect_stdout
 import io
 from pathlib import Path
 
-from bioframe.cli import main
-from bioframe.export_h5ad import export_h5ad_analysis
-import bioframe.lifecycle as lifecycle
-from bioframe.lifecycle import evict_layouts, optimize_profile
-from bioframe.materialize import materialize_h5ad_analysis
-from bioframe.roundtrip import assert_anndata_equal
+from c2g.cli import main
+from c2g.export_h5ad import export_h5ad_analysis
+import c2g.lifecycle as lifecycle
+from c2g.lifecycle import evict_layouts, optimize_profile
+from c2g.materialize import materialize_h5ad_analysis
+from c2g.roundtrip import assert_anndata_equal
 
 
 class LifecycleProfileTest(unittest.TestCase):
@@ -26,7 +26,7 @@ class LifecycleProfileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "source.h5ad"
-            output = root / "dataset.bioframe"
+            output = root / "dataset.c2g"
             adata = ad.AnnData(
                 X=sparse.csr_matrix(np.array([[1, 0, 3], [0, 2, 0]], dtype=np.float32)),
                 obs=pd.DataFrame(
@@ -101,7 +101,7 @@ class LifecycleProfileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "source.h5ad"
-            output = root / "dataset.bioframe"
+            output = root / "dataset.c2g"
             adata = ad.AnnData(
                 X=sparse.csr_matrix(np.array([[1, 0], [0, 2]], dtype=np.float32)),
                 obs=pd.DataFrame(index=["cell_1", "cell_2"]),
@@ -155,7 +155,7 @@ class LifecycleProfileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "source.h5ad"
-            output = root / "dataset.bioframe"
+            output = root / "dataset.c2g"
             exported = root / "exported.h5ad"
             adata = ad.AnnData(
                 X=sparse.csr_matrix(np.array([[1, 0, 3], [0, 2, 0]], dtype=np.float32)),
@@ -204,7 +204,7 @@ class LifecycleProfileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "source.h5ad"
-            output = root / "dataset.bioframe"
+            output = root / "dataset.c2g"
             adata = ad.AnnData(
                 X=sparse.csr_matrix(np.array([[1, 0], [0, 2]], dtype=np.float32)),
                 obs=pd.DataFrame(index=["cell_1", "cell_2"]),
@@ -244,7 +244,7 @@ class LifecycleProfileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "source.h5ad"
-            output = root / "dataset.bioframe"
+            output = root / "dataset.c2g"
             adata = ad.AnnData(
                 X=sparse.csr_matrix(np.array([[1, 0], [0, 2], [3, 0]], dtype=np.float32)),
                 obs=pd.DataFrame({"cell_type": ["T", "B", "T"]}, index=["c1", "c2", "c3"]),

@@ -1,4 +1,4 @@
-"""Local web application server for BioFrame evaluation workflows."""
+"""Local web application server for C2G evaluation workflows."""
 
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ from time import perf_counter
 from typing import Any
 from urllib.parse import unquote, urlparse
 
-from bioframe.h5ad import inspect_h5ad
-from bioframe.materialize import materialize_h5ad_analysis
+from c2g.h5ad import inspect_h5ad
+from c2g.materialize import materialize_h5ad_analysis
 
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE_DIR = ROOT / "site"
-DEFAULT_STATE_DIR = ROOT / ".bioframe_web"
+DEFAULT_STATE_DIR = ROOT / ".c2g_web"
 
 
 @dataclass(frozen=True)
@@ -43,25 +43,25 @@ def serve(
     site_dir: Path = SITE_DIR,
     state_dir: Path = DEFAULT_STATE_DIR,
 ) -> None:
-    """Serve the BioFrame evaluation console and local JSON API."""
+    """Serve the C2G evaluation console and local JSON API."""
 
     state_dir.mkdir(parents=True, exist_ok=True)
     (state_dir / "uploads").mkdir(exist_ok=True)
     (state_dir / "datasets").mkdir(exist_ok=True)
     (state_dir / "jobs").mkdir(exist_ok=True)
 
-    class Handler(BioFrameWebHandler):
+    class Handler(C2GWebHandler):
         pass
 
     Handler.site_dir = site_dir
     Handler.state_dir = state_dir
     server = ThreadingHTTPServer((host, int(port)), Handler)
-    print(f"BioFrame Evaluation Console: http://{host}:{port}")
+    print(f"C2G Evaluation Console: http://{host}:{port}")
     print(f"State directory: {state_dir}")
     server.serve_forever()
 
 
-class BioFrameWebHandler(SimpleHTTPRequestHandler):
+class C2GWebHandler(SimpleHTTPRequestHandler):
     """Static file handler with small JSON APIs for local evaluation."""
 
     site_dir: Path = SITE_DIR
@@ -78,7 +78,7 @@ class BioFrameWebHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         if parsed.path == "/api/health":
-            self._write_json({"status": "ok", "service": "bioframe.webapp"})
+            self._write_json({"status": "ok", "service": "c2g.webapp"})
             return
         if parsed.path == "/api/datasets":
             self._write_json({"datasets": _list_datasets(self.state_dir)})
@@ -163,7 +163,7 @@ class BioFrameWebHandler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
 
 
-def _handle_upload(handler: BioFrameWebHandler) -> dict[str, Any]:
+def _handle_upload(handler: C2GWebHandler) -> dict[str, Any]:
     content_type = handler.headers.get("Content-Type", "")
     if "multipart/form-data" not in content_type:
         raise ValueError("upload requires multipart/form-data")
@@ -227,7 +227,7 @@ def _handle_eval_run(state_dir: Path, payload: dict[str, Any]) -> dict[str, Any]
     started = perf_counter()
     dataset_id = _safe_id(str(payload.get("dataset_id") or "demo_dataset"))
     scenario_id = str(payload.get("scenario_id") or "single_h5ad_100k")
-    route = str(payload.get("route") or "bioframe")
+    route = str(payload.get("route") or "c2g")
     materialize = bool(payload.get("materialize"))
     dataset_path = state_dir / "datasets" / f"{dataset_id}.json"
     dataset = _read_json(dataset_path) if dataset_path.exists() else None
@@ -238,7 +238,7 @@ def _handle_eval_run(state_dir: Path, payload: dict[str, Any]) -> dict[str, Any]
 
     steps: list[dict[str, Any]] = []
     materialized: dict[str, Any] | None = None
-    if route == "bioframe" and materialize and dataset and dataset.get("source_format") == "h5ad":
+    if route == "c2g" and materialize and dataset and dataset.get("source_format") == "h5ad":
         step_start = perf_counter()
         output_dir = state_dir / "materialized" / dataset_id
         result = materialize_h5ad_analysis(
@@ -261,7 +261,7 @@ def _handle_eval_run(state_dir: Path, payload: dict[str, Any]) -> dict[str, Any]
             {
                 "step": "plan",
                 "seconds": 0.0,
-                "result": "materialization skipped; run with materialize=true for a real BioFrame layout build",
+                "result": "materialization skipped; run with materialize=true for a real C2G layout build",
             }
         )
 
@@ -377,8 +377,8 @@ def _planned_metrics(
         "route": route,
         "dataset_shape": dataset.get("summary", {}).get("shape") if dataset else None,
         "materialized": materialized is not None,
-        "open_latency_target": "milliseconds for BioFrame manifest; source-dependent for baseline",
-        "memory_target": "bounded online query memory for BioFrame; source-object dependent for baseline",
+        "open_latency_target": "milliseconds for C2G manifest; source-dependent for baseline",
+        "memory_target": "bounded online query memory for C2G; source-object dependent for baseline",
         "report_modules": [
             "clustering",
             "cell_type_annotation",
@@ -416,7 +416,7 @@ def _build_report_html(
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <title>BioFrame Evaluation Report {html.escape(job_id)}</title>
+  <title>C2G Evaluation Report {html.escape(job_id)}</title>
   <style>
     body {{ font-family: system-ui, sans-serif; margin: 32px; color: #17211f; }}
     table {{ border-collapse: collapse; min-width: 520px; }}
@@ -426,7 +426,7 @@ def _build_report_html(
   </style>
 </head>
 <body>
-  <h1>BioFrame Evaluation Report</h1>
+  <h1>C2G Evaluation Report</h1>
   <table>{body}</table>
   <section>
     <h2>Analysis Modules</h2>
@@ -500,7 +500,7 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="bioframe-webapp")
+    parser = argparse.ArgumentParser(prog="c2g-webapp")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8899)
     parser.add_argument("--site-dir", type=Path, default=SITE_DIR)

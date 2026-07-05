@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build a BioFrame Atlas Foundry evaluation report from release evidence."""
+"""Build a C2G Atlas Foundry evaluation report from release evidence."""
 
 from __future__ import annotations
 
@@ -108,8 +108,8 @@ def build_eval_report(
     )
     status = "ok" if not errors else "incomplete"
     return {
-        "schema_version": "bioframe.atlas_foundry_eval.v1",
-        "project_name": "BioFrame Atlas Foundry",
+        "schema_version": "c2g.atlas_foundry_eval.v1",
+        "project_name": "C2G Atlas Foundry",
         "eval_name": "BAF-Eval-1",
         "status": status,
         "created_at": _utc_now(),
@@ -151,7 +151,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     source = metrics.get("source_coverage", {})
     manual = metrics.get("manual_review_burden", {})
     lines = [
-        f"# BioFrame Atlas Foundry BAF-Eval-1 {report.get('release_version')}",
+        f"# C2G Atlas Foundry BAF-Eval-1 {report.get('release_version')}",
         "",
         f"- Status: `{report.get('status')}`",
         f"- Release: `{report.get('release_dir')}`",

@@ -55,7 +55,7 @@ def audit_lifecycle(release_dir: Path, *, archive_manifest: Path | None = None) 
         status = "not_ready"
 
     return {
-        "schema_version": "bioframe.public_collection_lifecycle_audit.v1",
+        "schema_version": "c2g.public_collection_lifecycle_audit.v1",
         "status": status,
         "release_dir": str(release_dir),
         "review_packet": str(release_dir / "publication_review_packet.json"),

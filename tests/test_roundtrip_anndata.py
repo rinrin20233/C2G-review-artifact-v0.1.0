@@ -3,9 +3,9 @@ import json
 import tempfile
 from pathlib import Path
 
-from bioframe.roundtrip import assert_anndata_equal
-from bioframe.export_h5ad import export_h5ad_analysis
-from bioframe.materialize import materialize_h5ad_analysis
+from c2g.roundtrip import assert_anndata_equal
+from c2g.export_h5ad import export_h5ad_analysis
+from c2g.materialize import materialize_h5ad_analysis
 
 
 class AnnDataEqualityTest(unittest.TestCase):
@@ -48,7 +48,7 @@ class AnnDataEqualityTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             source = root / "source.h5ad"
-            bioframe_root = root / "dataset.bioframe"
+            c2g_root = root / "dataset.c2g"
             exported = root / "exported.h5ad"
             original = ad.AnnData(
                 X=sparse.csr_matrix(
@@ -124,9 +124,9 @@ class AnnDataEqualityTest(unittest.TestCase):
             }
             original.write_h5ad(source)
 
-            result = materialize_h5ad_analysis(source, bioframe_root, dataset_id="roundtrip_fixture")
+            result = materialize_h5ad_analysis(source, c2g_root, dataset_id="roundtrip_fixture")
             manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
-            export_h5ad_analysis(manifest, root=bioframe_root, output_path=exported)
+            export_h5ad_analysis(manifest, root=c2g_root, output_path=exported)
 
             restored = ad.read_h5ad(exported)
             assert_anndata_equal(original, restored)

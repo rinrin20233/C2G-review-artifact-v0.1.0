@@ -121,7 +121,7 @@ def audit_release_states(
 
     status = "attention" if warnings else "ok"
     return {
-        "schema_version": "bioframe.public_collection_release_state_audit.v1",
+        "schema_version": "c2g.public_collection_release_state_audit.v1",
         "status": status,
         "created_at": _utc_now(current_time),
         "dashboard": str(dashboard_path),

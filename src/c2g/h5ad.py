@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from bioframe.interop import ForeignPayload, InteropPlan, SourceMapEntry
+from c2g.interop import ForeignPayload, InteropPlan, SourceMapEntry
 
 
 KNOWN_H5AD_PATHS = {
@@ -53,7 +53,7 @@ class AnnDataLikeSummary:
 
 
 def plan_h5ad_import(summary: AnnDataLikeSummary) -> InteropPlan:
-    """Create a C2 BioFrame import plan from an AnnData-like source summary."""
+    """Create a C2 C2G import plan from an AnnData-like source summary."""
 
     entities: list[dict[str, Any]] = [
         {
@@ -152,8 +152,8 @@ def plan_h5ad_import(summary: AnnDataLikeSummary) -> InteropPlan:
         SourceMapEntry(
             source_format="h5ad",
             source_path=payload.source_path,
-            bioframe_object_type="foreign_payload",
-            bioframe_object_id=payload.payload_id,
+            c2g_object_type="foreign_payload",
+            c2g_object_id=payload.payload_id,
             transform_applied="archive_without_semantic_promotion",
             roundtrip_policy="preserve_original_group",
             loss_policy="foreign_payload_preserved",
@@ -195,7 +195,7 @@ def inspect_h5ad(path: Path, dataset_id: str | None = None) -> InteropPlan:
             source_ref=str(path),
             manifest_patch={},
             blocked_reasons=(
-                "h5py is required for real h5ad inspection; install bioframe-lab[interop]",
+                "h5py is required for real h5ad inspection; install c2g-lab[interop]",
             ),
         )
 
@@ -232,8 +232,8 @@ def _source_map(
     return SourceMapEntry(
         source_format="h5ad",
         source_path=source_path,
-        bioframe_object_type=object_type,
-        bioframe_object_id=object_id,
+        c2g_object_type=object_type,
+        c2g_object_id=object_id,
         transform_applied=transform,
         roundtrip_policy="reconstruct_or_preserve_original",
         loss_policy="lossless",

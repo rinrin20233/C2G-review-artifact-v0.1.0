@@ -75,14 +75,14 @@ Metadata lookup has two physical modes:
 metadata_index: point
   obs_point_lookup.sqlite
   - obs_id primary key
-  - __bioframe_order for matrix-position routing
+  - __c2g_order for matrix-position routing
   - no per-column secondary indexes
   - lowest storage footprint
 
 metadata_index: online
   obs_point_lookup.sqlite
   - obs_id primary key
-  - __bioframe_order for matrix-position routing
+  - __c2g_order for matrix-position routing
   - per-column B-tree indexes
   - low-cardinality obs_value_counts side table
   - optimized for interactive equality/IN filters and count+page queries

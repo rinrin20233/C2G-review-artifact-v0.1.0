@@ -32,7 +32,7 @@ class PublicCollectionOpsTest(unittest.TestCase):
                 "require_complete_asset_metadata": True,
                 "allow_review_reason": ["unknown_license"],
             },
-            "schema_version": "bioframe.public_collection_source_strategy.v1",
+            "schema_version": "c2g.public_collection_source_strategy.v1",
             "source_policy": {"include_domains": ["single_cell_omics", "spatial_omics"]},
             "cellxgene_discover": {"license": "unknown", "redistributable": False},
             "geo_series": {"accession": ["GSE1"]},
@@ -90,7 +90,7 @@ class PublicCollectionOpsTest(unittest.TestCase):
     def test_source_strategy_validation_reports_actionable_errors(self):
         module = _load_script("write_public_collection_monthly_config.py")
         valid = {
-            "schema_version": "bioframe.public_collection_source_strategy.v1",
+            "schema_version": "c2g.public_collection_source_strategy.v1",
             "source_policy": {"include_domains": ["single_cell_omics", "spatial_omics"]},
             "license_policy": {
                 "require_redistributable_for_materialization": True,
@@ -126,10 +126,10 @@ class PublicCollectionOpsTest(unittest.TestCase):
         strategy = json.loads(strategy_path.read_text(encoding="utf-8"))
         expected = module.render_config(
             strategy,
-            root="/tmp/bioframe_public_collection_2026_06/datasetops",
+            root="/tmp/c2g_public_collection_2026_06/datasetops",
             month="2026-06",
             version="2026.06-public-collection",
-            work_dir=Path("/tmp/bioframe_public_collection_2026_06/run"),
+            work_dir=Path("/tmp/c2g_public_collection_2026_06/run"),
             materialize_top_n=3,
             max_download_bytes=100000000,
             cellxgene_limit_collections=3,
@@ -449,7 +449,7 @@ class PublicCollectionOpsTest(unittest.TestCase):
 
     def test_monthly_runner_derives_current_month_defaults_without_args(self):
         fake_month = "2099-12"
-        expected_root = Path(f"/tmp/bioframe_public_collection_{fake_month.replace('-', '_')}")
+        expected_root = Path(f"/tmp/c2g_public_collection_{fake_month.replace('-', '_')}")
         shutil.rmtree(expected_root, ignore_errors=True)
         fake_python_code = r'''#!/usr/bin/env python3
 import json
@@ -486,7 +486,7 @@ if args[:1] == ["scripts/write_public_collection_monthly_config.py"]:
     write_json(work_dir / "source_strategy.json", {"schema_version": "fake"})
     raise SystemExit(0)
 
-if args[:2] == ["-m", "bioframe.cli"]:
+if args[:2] == ["-m", "c2g.cli"]:
     command = args[2]
     if command == "datasets-run-curated-assets-config":
         config = json.loads(Path(args[3]).read_text(encoding="utf-8"))
@@ -978,7 +978,7 @@ raise SystemExit(f"unhandled fake python invocation: {args}")
             self.assertEqual(packet["audit_requirements"]["min_single_cell_records"], 1)
             self.assertEqual(packet["audit_summary"]["spatial_record_count"], 1)
             self.assertEqual(packet["discovery_summary"]["zenodo_search"]["candidate_file_count"], 5)
-            self.assertEqual(packet["source_strategy"]["schema_version"], "bioframe.public_collection_source_strategy.v1")
+            self.assertEqual(packet["source_strategy"]["schema_version"], "c2g.public_collection_source_strategy.v1")
             self.assertEqual(packet["release_dir"], str(release))
             markdown = module.render_markdown(packet)
             self.assertIn("Source Strategy", markdown)
@@ -1259,7 +1259,7 @@ raise SystemExit(f"unhandled fake python invocation: {args}")
             record_a = {
                 "status": "published",
                 "release_version": "2026.06-public",
-                "title": "BioFrame Public Collection 2026.06-public",
+                "title": "C2G Public Collection 2026.06-public",
                 "published_at": "2026-06-17T00:00:00Z",
                 "platform": "zenodo",
                 "accession": "1",
@@ -1298,7 +1298,7 @@ raise SystemExit(f"unhandled fake python invocation: {args}")
             self.assertEqual(registry["records"][0]["release_version"], "2026.06-public")
             self.assertEqual(registry["records"][0]["data_body_summary"]["payload_file_count"], 7)
             markdown = registry_module.render_markdown(registry)
-            self.assertIn("BioFrame Public Collection Registry", markdown)
+            self.assertIn("C2G Public Collection Registry", markdown)
             self.assertIn("10.5281/zenodo.2", markdown)
 
             record_b["status"] = "draft_uploaded"
@@ -1490,7 +1490,7 @@ raise SystemExit(f"unhandled fake python invocation: {args}")
                         "records": [
                             {
                                 "release_version": "2026.06-public",
-                                "title": "BioFrame Public Collection 2026.06-public",
+                                "title": "C2G Public Collection 2026.06-public",
                                 "published_at": "2026-06-17T00:00:00Z",
                                 "doi": "10.5281/zenodo.1",
                                 "landing_url": "https://zenodo.org/records/1",
@@ -1502,7 +1502,7 @@ raise SystemExit(f"unhandled fake python invocation: {args}")
                             },
                             {
                                 "release_version": "2026.07-public",
-                                "title": "BioFrame Public Collection 2026.07-public",
+                                "title": "C2G Public Collection 2026.07-public",
                                 "published_at": "2026-07-17T00:00:00Z",
                                 "doi": "10.5281/zenodo.2",
                                 "landing_url": "https://zenodo.org/records/2",
@@ -1613,7 +1613,7 @@ raise SystemExit(f"unhandled fake python invocation: {args}")
                     {
                         "status": "published",
                         "release_version": "2026.07-public",
-                        "title": "BioFrame Public Collection 2026.07-public",
+                        "title": "C2G Public Collection 2026.07-public",
                         "published_at": "2026-07-17T00:00:00Z",
                         "platform": "zenodo",
                         "accession": "2",
@@ -1827,7 +1827,7 @@ raise SystemExit(f"unhandled fake python invocation: {args}")
                 "public_collection_portal_manifest.json": {"status": "ok"},
                 "public_collection_operations_dashboard.json": {"status": "ok"},
                 "public_collection_release_history.json": {
-                    "schema_version": "bioframe.public_collection_release_history.v1",
+                    "schema_version": "c2g.public_collection_release_history.v1",
                     "status": "ok",
                     "release_count": 1,
                     "latest_release_version": "2026.07-public",
@@ -2777,7 +2777,7 @@ def _write_minimal_ready_release(root: Path) -> Path:
     (run / "source_strategy.json").write_text(
         json.dumps(
             {
-                "schema_version": "bioframe.public_collection_source_strategy.v1",
+                "schema_version": "c2g.public_collection_source_strategy.v1",
                 "name": "test strategy",
                 "source_policy": {"materialization_candidate_sources": ["zenodo_search"]},
                 "license_policy": {"require_redistributable_for_materialization": True},
@@ -2822,7 +2822,7 @@ def _write_minimal_ready_release(root: Path) -> Path:
     (release / "materialization_plan.json").write_text(
         json.dumps(
             {
-                "schema_version": "bioframe.public_collection_materialization_plan.v1",
+                "schema_version": "c2g.public_collection_materialization_plan.v1",
                 "summary": {
                     "candidate_count": 2,
                     "planned_materialize_count": 1,
@@ -2877,7 +2877,7 @@ def _write_minimal_ready_release(root: Path) -> Path:
     (release / "public_collection_data_body_manifest.json").write_text(
         json.dumps(
             {
-                "schema_version": "bioframe.public_collection_data_body_manifest.v1",
+                "schema_version": "c2g.public_collection_data_body_manifest.v1",
                 "status": "ok",
                 "summary": {
                     "materialized_dataset_count": 1,
@@ -2909,7 +2909,7 @@ def _write_minimal_ready_release(root: Path) -> Path:
     (release / "public_collection_scale_summary.json").write_text(
         json.dumps(
             {
-                "schema_version": "bioframe.public_collection_scale_summary.v1",
+                "schema_version": "c2g.public_collection_scale_summary.v1",
                 "status": "small_seed",
                 "scale_class": "seed_scale",
                 "counts": {
@@ -2988,7 +2988,7 @@ def _write_release_delta_fixture(
 
 def _write_acceptance_decision(release: Path) -> None:
     decision = {
-        "schema_version": "bioframe.public_collection_acceptance_decision.v1",
+        "schema_version": "c2g.public_collection_acceptance_decision.v1",
         "status": "accepted",
         "decision": "accepted_for_publication",
         "accepted_at": "2026-06-17T00:00:00Z",

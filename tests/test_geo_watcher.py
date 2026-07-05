@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from bioframe.watchers.geo import (
+from c2g.watchers.geo import (
     export_geo_search_manifest,
     export_geo_series_manifest,
     geo_soft_manifest_rows,
@@ -111,7 +111,7 @@ class GEOWatcherTest(unittest.TestCase):
                 }
 
             manifest = root / "geo_search.tsv"
-            with mock.patch("bioframe.watchers.geo._fetch_json", side_effect=fake_fetch_json):
+            with mock.patch("c2g.watchers.geo._fetch_json", side_effect=fake_fetch_json):
                 result = export_geo_search_manifest(
                     manifest,
                     query="spatial transcriptomics",

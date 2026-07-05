@@ -10,16 +10,16 @@ from typing import Any
 
 
 DEFAULT_ARTIFACTS = {
-    "e1_coverage_audit": "/private/tmp/bioframe_bibm2026_experiment_audit.json",
-    "e2_bioframe_spatial_query": "/private/tmp/bioframe_xenium_kidney_e2_spatial_query_benchmark_router3.json",
-    "e2_spatialdata_full": "/Volumes/little bean/bioframe_bibm2026_results/spatialdata_xenium_full.json",
-    "e3_bioframe_online_815k": "/private/tmp/bioframe_bibm2026_results/e3_cellxgene_815k_online_smoke.json",
-    "e3_unified_online_815k": "/private/tmp/bioframe_bibm2026_results/e3_unified_815k_online.json",
-    "e3_plain_stack_815k": "/private/tmp/bioframe_bibm2026_results/e3_plain_stack_815k_smoke.json",
-    "e3_tiledbsoma_full_815k": "/Volumes/bioframe_scratch/results/soma_cellxgene_815k_full.json",
-    "e4_training_shards_815k": "/Volumes/bioframe_scratch/results/e4_cellxgene_815k_training_benchmark.json",
-    "e4_training_audit_815k": "/Volumes/bioframe_scratch/results/e4_cellxgene_815k_training_audit.json",
-    "e4_training_baselines_smoke": "/private/tmp/bioframe_bibm2026_results/e4_training_baselines_smoke.json",
+    "e1_coverage_audit": "/private/tmp/c2g_bibm2026_experiment_audit.json",
+    "e2_c2g_spatial_query": "/private/tmp/c2g_xenium_kidney_e2_spatial_query_benchmark_router3.json",
+    "e2_spatialdata_full": "/Volumes/little bean/c2g_bibm2026_results/spatialdata_xenium_full.json",
+    "e3_c2g_online_815k": "/private/tmp/c2g_bibm2026_results/e3_cellxgene_815k_online_smoke.json",
+    "e3_unified_online_815k": "/private/tmp/c2g_bibm2026_results/e3_unified_815k_online.json",
+    "e3_plain_stack_815k": "/private/tmp/c2g_bibm2026_results/e3_plain_stack_815k_smoke.json",
+    "e3_tiledbsoma_full_815k": "/Volumes/c2g_scratch/results/soma_cellxgene_815k_full.json",
+    "e4_training_shards_815k": "/Volumes/c2g_scratch/results/e4_cellxgene_815k_training_benchmark.json",
+    "e4_training_audit_815k": "/Volumes/c2g_scratch/results/e4_cellxgene_815k_training_audit.json",
+    "e4_training_baselines_smoke": "/private/tmp/c2g_bibm2026_results/e4_training_baselines_smoke.json",
 }
 
 
@@ -71,9 +71,9 @@ def collect(artifacts: dict[str, str]) -> dict[str, Any]:
 
 def _e2_table(loaded: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    bioframe = _data(loaded, "e2_bioframe_spatial_query")
-    if bioframe:
-        methods = bioframe.get("methods", {})
+    c2g = _data(loaded, "e2_c2g_spatial_query")
+    if c2g:
+        methods = c2g.get("methods", {})
         for method_name, method in methods.items():
             for query_name, query in method.get("queries", {}).items():
                 lat = query.get("latency_seconds", {})
@@ -124,12 +124,12 @@ def _e3_table(loaded: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
                     }
                 )
         return rows
-    for name in ("e3_bioframe_online_815k", "e3_plain_stack_815k"):
+    for name in ("e3_c2g_online_815k", "e3_plain_stack_815k"):
         data = _data(loaded, name)
         if not data:
             continue
-        if name == "e3_bioframe_online_815k":
-            rows.extend(_bioframe_online_rows(data))
+        if name == "e3_c2g_online_815k":
+            rows.extend(_c2g_online_rows(data))
             continue
         rows.extend(_flatten_query_artifact("E3", name, data))
     soma = _data(loaded, "e3_tiledbsoma_full_815k")
@@ -159,7 +159,7 @@ def _e4_table(loaded: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         rows.append(
             {
                 "experiment": "E4",
-                "method": "bioframe_training_shards_815k",
+                "method": "c2g_training_shards_815k",
                 "samples_per_second": bench.get("samples_per_second"),
                 "batch_p50_ms": _ms(lat.get("p50")),
                 "batch_p95_ms": _ms(lat.get("p95")),
@@ -173,7 +173,7 @@ def _e4_table(loaded: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         rows.append(
             {
                 "experiment": "E4",
-                "method": "bioframe_split_audit_815k",
+                "method": "c2g_split_audit_815k",
                 "n_shards": audit.get("n_shards"),
                 "n_samples": audit.get("n_samples"),
                 "leakage_violations": split.get("leakage_violations"),
@@ -221,7 +221,7 @@ def _flatten_query_artifact(experiment: str, method: str, data: dict[str, Any]) 
     return rows
 
 
-def _bioframe_online_rows(data: dict[str, Any]) -> list[dict[str, Any]]:
+def _c2g_online_rows(data: dict[str, Any]) -> list[dict[str, Any]]:
     online = data.get("steps", {}).get("online_query", {})
     if not isinstance(online, dict):
         return []
@@ -239,7 +239,7 @@ def _bioframe_online_rows(data: dict[str, Any]) -> list[dict[str, Any]]:
         rows.append(
             {
                 "experiment": "E3",
-                "method": "bioframe_online_815k",
+                "method": "c2g_online_815k",
                 "query": query_name,
                 "p50_ms": _ms(lat.get("p50")),
                 "p95_ms": _ms(lat.get("p95")),

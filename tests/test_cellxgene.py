@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from bioframe.cellxgene import (
+from c2g.cellxgene import (
     acquire_cellxgene_census_chunks,
     fetch_cellxgene_census_h5ad,
     summarize_cellxgene_acquisition,

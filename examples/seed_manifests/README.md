@@ -1,6 +1,6 @@
 # Seed Manifests
 
-Small real-source manifests for the first BioFrame public collection smoke
+Small real-source manifests for the first C2G public collection smoke
 release.
 
 Inputs:
@@ -17,12 +17,12 @@ public_collection_source_strategy.v1.json
 CELLxGENE Discover API export:
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-export-cellxgene-discover-manifest \
+PYTHONPATH=src python -m c2g.cli datasets-export-cellxgene-discover-manifest \
   /private/tmp/cellxgene_discover_seed.tsv \
   --limit-collections 1 \
   --limit-datasets 10
 
-PYTHONPATH=src python -m bioframe.cli datasets-watch-cellxgene \
+PYTHONPATH=src python -m c2g.cli datasets-watch-cellxgene \
   /private/tmp/cellxgene_discover_watch \
   --manifest /private/tmp/cellxgene_discover_seed.tsv
 ```
@@ -35,7 +35,7 @@ evidence.
 The same export can run inside the monthly config:
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-run-curated-assets-config \
+PYTHONPATH=src python -m c2g.cli datasets-run-curated-assets-config \
   examples/seed_manifests/curated_monthly_release_config.example.json
 ```
 
@@ -45,7 +45,7 @@ public assets can contribute materialized data files in the same release.
 Zenodo record export:
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-export-zenodo-records-manifest \
+PYTHONPATH=src python -m c2g.cli datasets-export-zenodo-records-manifest \
   /private/tmp/zenodo_records.tsv \
   --record-id 15236812 \
   --include-file-pattern '\.h5ad$' \
@@ -60,7 +60,7 @@ download limits explicit before enabling materialization in a monthly run.
 Zenodo search discovery:
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-search-zenodo-records-manifest \
+PYTHONPATH=src python -m c2g.cli datasets-search-zenodo-records-manifest \
   /private/tmp/zenodo_search.tsv \
   --query 'h5ad single-cell' \
   --size 25 \
@@ -83,7 +83,7 @@ are merged by the curated asset release runner.
 Candidate triage:
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-triage-curated-assets \
+PYTHONPATH=src python -m c2g.cli datasets-triage-curated-assets \
   --manifest /private/tmp/zenodo_search.tsv \
   --report /private/tmp/curated_asset_triage.json \
   --max-recommended-bytes 1000000000
@@ -119,7 +119,7 @@ Run:
 bash scripts/run_seed_collection.sh
 ```
 
-By default the script writes to `/private/tmp/bioframe_seed_collection`.
+By default the script writes to `/private/tmp/c2g_seed_collection`.
 
 Materialized seed:
 
@@ -140,7 +140,7 @@ Scanpy/GitHub source URL plus BSD-3-Clause license evidence. Set
 the default local virtual environment.
 
 By default the materialized script writes to
-`/private/tmp/bioframe_materialized_seed_collection` and should produce a
+`/private/tmp/c2g_materialized_seed_collection` and should produce a
 release summary with:
 
 ```text
@@ -160,7 +160,7 @@ materialized curated asset, exports live CELLxGENE Discover recipe records,
 applies triage, writes the release materialization plan, runs
 `datasets-run-curated-assets-config`, verifies the release bundle, and writes
 the curator review packet plus lifecycle audit. By default it writes to
-`/tmp/bioframe_public_collection_smoke`.
+`/tmp/c2g_public_collection_smoke`.
 
 Production-style monthly public collection seed:
 
@@ -192,7 +192,7 @@ The runner applies triage policy, materializes only the selected top-N legal
 Zenodo assets within `MAX_DOWNLOAD_BYTES`, keeps the remaining records as
 recipe-only entries, promotes the release, and verifies the bundle. By default
 it uses the current UTC month, writes to
-`/tmp/bioframe_public_collection_<YYYY_MM>`, and creates
+`/tmp/c2g_public_collection_<YYYY_MM>`, and creates
 `<YYYY.MM>-public-collection`; set
 `MATERIALIZE_TOP_N`, `MAX_DOWNLOAD_BYTES`, `CELLXGENE_LIMIT_COLLECTIONS`, or
 `CELLXGENE_LIMIT_DATASETS` to scale the run.
@@ -294,23 +294,23 @@ After curator review, record the decision:
 
 ```bash
 python scripts/audit_public_collection_lifecycle.py \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection
 
 python scripts/record_public_collection_acceptance.py \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
   --reviewer curator-name \
   --notes "Completed license review and source spot checks." \
   --completed-manual-item curator_license_review \
   --completed-manual-item source_spot_check
 
 python scripts/approve_public_collection_release.py \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
   --reviewer curator-name \
   --notes "Reviewed data access and redistribution evidence."
 
 python scripts/prepare_public_collection_publication.py \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
-  --output-dir /private/tmp/bioframe_public_collection_2026_06/archive \
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  --output-dir /private/tmp/c2g_public_collection_2026_06/archive \
   --creator "Anonymous Authors"
 ```
 
@@ -326,63 +326,63 @@ The lower-level commands are:
 
 ```bash
 python scripts/package_approved_public_collection.py \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
-  --output-dir /private/tmp/bioframe_public_collection_2026_06/archive
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  --output-dir /private/tmp/c2g_public_collection_2026_06/archive
 
 python scripts/verify_publication_archive.py \
-  /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json
+  /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json
 
 python scripts/write_archive_deposition_metadata.py \
-  /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json
+  /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
+  --output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json
 
 python scripts/audit_public_collection_lifecycle.py \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
-  --archive-manifest /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_lifecycle_audit.json
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  --archive-manifest /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
+  --output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_lifecycle_audit.json
 
 python scripts/upload_public_collection_zenodo.py \
-  /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.zenodo_upload_report.json
+  /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
+  --output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.zenodo_upload_report.json
 
 ZENODO_ACCESS_TOKEN=<production-token> \
 python scripts/upload_public_collection_zenodo.py \
-  /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
+  /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
   --production \
   --execute \
   --publish \
-  --publication-record-output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
-  --publication-index /private/tmp/bioframe_public_collection_2026_06/archive/publication_index.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.zenodo_upload_report.json
+  --publication-record-output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
+  --publication-index /private/tmp/c2g_public_collection_2026_06/archive/publication_index.json \
+  --output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.zenodo_upload_report.json
 
 python scripts/record_public_collection_deposition.py \
-  /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
+  /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
   --platform zenodo \
   --landing-url https://zenodo.org/records/<record-id> \
   --doi 10.5281/zenodo.<record-id> \
   --archive-url https://zenodo.org/records/<record-id>/files/2026.06-public-collection.tar.gz \
   --accession <record-id> \
-  --output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
-  --index /private/tmp/bioframe_public_collection_2026_06/archive/publication_index.json
+  --output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
+  --index /private/tmp/c2g_public_collection_2026_06/archive/publication_index.json
 
 python scripts/build_public_collection_release_delta.py \
-  /private/tmp/bioframe_public_collection_2026_05/datasetops/releases/2026.05-public-collection \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
-  --output-json /private/tmp/bioframe_public_collection_2026_06/public_registry/2026.06-public-collection.release_delta.json \
-  --output-md /private/tmp/bioframe_public_collection_2026_06/public_registry/2026.06-public-collection.release_delta.md
+  /private/tmp/c2g_public_collection_2026_05/datasetops/releases/2026.05-public-collection \
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  --output-json /private/tmp/c2g_public_collection_2026_06/public_registry/2026.06-public-collection.release_delta.json \
+  --output-md /private/tmp/c2g_public_collection_2026_06/public_registry/2026.06-public-collection.release_delta.md
 
 python scripts/complete_public_collection_publication.py \
-  --release-dir /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
-  --archive-dir /private/tmp/bioframe_public_collection_2026_06/archive \
-  --public-registry-dir /private/tmp/bioframe_public_collection_2026_06/public_registry \
-  --handoff-dir /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection \
-  --publication-record /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
-  --archive-manifest /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
-  --deposition-metadata /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
-  --archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
-  --public-archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
-  --release-delta /private/tmp/bioframe_public_collection_2026_06/public_registry/2026.06-public-collection.release_delta.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_complete_report.json
+  --release-dir /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  --archive-dir /private/tmp/c2g_public_collection_2026_06/archive \
+  --public-registry-dir /private/tmp/c2g_public_collection_2026_06/public_registry \
+  --handoff-dir /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection \
+  --publication-record /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
+  --archive-manifest /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
+  --deposition-metadata /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
+  --archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
+  --public-archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
+  --release-delta /private/tmp/c2g_public_collection_2026_06/public_registry/2026.06-public-collection.release_delta.json \
+  --output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_complete_report.json
 ```
 
 The complete command is the preferred post-publication path: it reruns
@@ -392,61 +392,61 @@ The lower-level commands below are useful when debugging one artifact at a time:
 
 ```bash
 python scripts/verify_public_collection_publication.py \
-  /private/tmp/bioframe_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
-  --archive-manifest /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
-  --deposition-metadata /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
-  --publication-record /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json
+  /private/tmp/c2g_public_collection_2026_06/datasetops/releases/2026.06-public-collection \
+  --archive-manifest /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
+  --deposition-metadata /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
+  --publication-record /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
+  --output /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json
 
 python scripts/finalize_public_collection_handoff.py \
   --release-version 2026.06-public-collection \
-  --archive-manifest /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
-  --publication-readiness /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json \
-  --publication-record /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
-  --deposition-metadata /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
-  --archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
-  --public-archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
-  --public-registry-dir /private/tmp/bioframe_public_collection_2026_06/public_registry \
-  --handoff-dir /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection \
+  --archive-manifest /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
+  --publication-readiness /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json \
+  --publication-record /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
+  --deposition-metadata /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
+  --archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
+  --public-archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
+  --public-registry-dir /private/tmp/c2g_public_collection_2026_06/public_registry \
+  --handoff-dir /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection \
   --require-published \
-  --output /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_finalize_report.json
+  --output /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_finalize_report.json
 
 python scripts/build_public_collection_handoff_bundle.py \
   --release-version 2026.06-public-collection \
-  --archive-manifest /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
-  --publication-readiness /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json \
-  --publication-record /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
-  --deposition-metadata /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
-  --archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
-  --public-archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
-  --public-registry-dir /private/tmp/bioframe_public_collection_2026_06/public_registry \
-  --output-dir /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection
+  --archive-manifest /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_manifest.json \
+  --publication-readiness /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json \
+  --publication-record /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
+  --deposition-metadata /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.deposition_metadata.json \
+  --archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
+  --public-archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
+  --public-registry-dir /private/tmp/c2g_public_collection_2026_06/public_registry \
+  --output-dir /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection
 
 python scripts/verify_public_collection_handoff_bundle.py \
-  /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection/public_collection_handoff_manifest.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection/public_collection_handoff_verification.json
+  /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection/public_collection_handoff_manifest.json \
+  --output /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection/public_collection_handoff_verification.json
 
 python scripts/archive_public_collection_handoff_bundle.py \
-  /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection \
-  /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff.tar.gz \
-  --output /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive.json
+  /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection \
+  /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff.tar.gz \
+  --output /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive.json
 
 python scripts/verify_public_collection_handoff_archive.py \
-  /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive.json \
-  --output /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive_verification.json
+  /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive.json \
+  --output /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive_verification.json
 
 python scripts/verify_public_collection_release_completion.py \
   --release-version 2026.06-public-collection \
-  --publication-readiness /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json \
-  --archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
-  --public-archive-verification /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
-  --public-registry-verification /private/tmp/bioframe_public_collection_2026_06/public_registry/public_collection_public_registry_verification.json \
-  --handoff-verification /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection/public_collection_handoff_verification.json \
-  --handoff-archive-verification /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive_verification.json \
-  --publication-record /private/tmp/bioframe_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
+  --publication-readiness /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_readiness.json \
+  --archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_archive_verification.json \
+  --public-archive-verification /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.public_archive_verification.json \
+  --public-registry-verification /private/tmp/c2g_public_collection_2026_06/public_registry/public_collection_public_registry_verification.json \
+  --handoff-verification /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection/public_collection_handoff_verification.json \
+  --handoff-archive-verification /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.handoff_archive_verification.json \
+  --publication-record /private/tmp/c2g_public_collection_2026_06/archive/2026.06-public-collection.publication_record.json \
   --require-published \
-  --output /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.release_completion.json \
-  --output-md /private/tmp/bioframe_public_collection_2026_06/public_handoff/2026.06-public-collection.release_completion.md
+  --output /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.release_completion.json \
+  --output-md /private/tmp/c2g_public_collection_2026_06/public_handoff/2026.06-public-collection.release_completion.md
 ```
 
 Keep this final archived lifecycle audit outside the release directory so the
@@ -507,8 +507,8 @@ Additional metadata can be supplied with environment variables such as
 Curated public assets:
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-watch-curated-assets \
-  /private/tmp/bioframe_curated_assets_watcher \
+PYTHONPATH=src python -m c2g.cli datasets-watch-curated-assets \
+  /private/tmp/c2g_curated_assets_watcher \
   --manifest examples/seed_manifests/curated_public_assets_template.tsv
 ```
 
@@ -520,29 +520,29 @@ Before using a filled manifest in a monthly release, run the preflight or use
 the one-command curated release path:
 
 ```bash
-PYTHONPATH=src python -m bioframe.cli datasets-enrich-curated-assets \
+PYTHONPATH=src python -m c2g.cli datasets-enrich-curated-assets \
   curated_public_assets.raw.tsv \
   curated_public_assets.tsv
 
-PYTHONPATH=src python -m bioframe.cli datasets-enrich-curated-assets \
+PYTHONPATH=src python -m c2g.cli datasets-enrich-curated-assets \
   curated_public_assets.remote.tsv \
   curated_public_assets.tsv \
   --download-sources \
-  --download-dir /private/tmp/bioframe_curated_downloads \
+  --download-dir /private/tmp/c2g_curated_downloads \
   --max-download-bytes 5000000000
 
-PYTHONPATH=src python -m bioframe.cli datasets-audit-curated-assets \
+PYTHONPATH=src python -m c2g.cli datasets-audit-curated-assets \
   --manifest curated_public_assets.tsv \
-  --report /private/tmp/bioframe_curated_assets_preflight.json
+  --report /private/tmp/c2g_curated_assets_preflight.json
 
-PYTHONPATH=src python -m bioframe.cli datasets-run-curated-assets-monthly-release \
-  /private/tmp/bioframe_curated_datasetops \
+PYTHONPATH=src python -m c2g.cli datasets-run-curated-assets-monthly-release \
+  /private/tmp/c2g_curated_datasetops \
   --month 2026-06 \
   --version 2026.06-curated \
   --manifest curated_public_assets.tsv \
   --min-materialized 1
 
-PYTHONPATH=src python -m bioframe.cli datasets-run-curated-assets-config \
+PYTHONPATH=src python -m c2g.cli datasets-run-curated-assets-config \
   examples/seed_manifests/curated_monthly_release_config.example.json
 ```
 

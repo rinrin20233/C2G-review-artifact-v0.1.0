@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from bioframe.watchers.htan import watch_htan_offline
+from c2g.watchers.htan import watch_htan_offline
 
 
 class HTANWatcherTest(unittest.TestCase):

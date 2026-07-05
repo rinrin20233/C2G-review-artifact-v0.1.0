@@ -17,7 +17,7 @@ PY
 )"
 MONTH="${2:-${PUBLIC_COLLECTION_MONTH:-$DEFAULT_MONTH}}"
 VERSION="${3:-${PUBLIC_COLLECTION_VERSION:-${MONTH//-/.}-public-collection}}"
-DEFAULT_ROOT="/tmp/bioframe_public_collection_${MONTH//-/_}"
+DEFAULT_ROOT="/tmp/c2g_public_collection_${MONTH//-/_}"
 ROOT="${1:-${PUBLIC_COLLECTION_ROOT:-$DEFAULT_ROOT}}"
 MAX_DOWNLOAD_BYTES="${MAX_DOWNLOAD_BYTES:-100000000}"
 MATERIALIZE_TOP_N="${MATERIALIZE_TOP_N:-3}"
@@ -138,8 +138,8 @@ PY
   exit 0
 fi
 
-PYTHONPATH=src "$PYTHON_BIN" -m bioframe.cli datasets-run-curated-assets-config "$ROOT/config.json"
-PYTHONPATH=src "$PYTHON_BIN" -m bioframe.cli datasets-verify-release-bundle "$ROOT/datasetops" --version "$VERSION"
+PYTHONPATH=src "$PYTHON_BIN" -m c2g.cli datasets-run-curated-assets-config "$ROOT/config.json"
+PYTHONPATH=src "$PYTHON_BIN" -m c2g.cli datasets-verify-release-bundle "$ROOT/datasetops" --version "$VERSION"
 "$PYTHON_BIN" scripts/build_public_collection_source_coverage.py \
   "$ROOT/datasetops/releases/$VERSION" \
   --source-strategy "$ROOT/run/source_strategy.json" \

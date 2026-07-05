@@ -9,11 +9,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bioframe.h5ad import inspect_h5ad
-from bioframe.interop import manifest_from_interop_plan
-from bioframe.manifest import validate_manifest
-from bioframe.matrix_store import read_matrix_zarr_attrs, write_csc_zarr, write_csr_zarr, write_h5ad_csr_zarr
-from bioframe.roundtrip import check_interop_plan
+from c2g.h5ad import inspect_h5ad
+from c2g.interop import manifest_from_interop_plan
+from c2g.manifest import validate_manifest
+from c2g.matrix_store import read_matrix_zarr_attrs, write_csc_zarr, write_csr_zarr, write_h5ad_csr_zarr
+from c2g.roundtrip import check_interop_plan
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,7 @@ def materialize_h5ad_analysis(
     profile: str = "analysis",
     metadata_index: str = "point",
 ) -> MaterializationResult:
-    """Create a BioFrame h5ad-compatible layout.
+    """Create a C2G h5ad-compatible layout.
 
     The ``minimal`` profile writes only the lossless h5ad-compatible core plus
     typed artifacts needed for round-trip export. The ``analysis`` profile adds
@@ -595,7 +595,7 @@ def _write_indexed_frame(
     table = _deduplicate_columns(frame.copy())
     category_contract = _category_contract(table)
     table.insert(0, index_name, table.index.astype(str))
-    table.insert(1, "__bioframe_order", range(len(table)))
+    table.insert(1, "__c2g_order", range(len(table)))
     table = table.sort_values(index_name, kind="mergesort").reset_index(drop=True)
     table.to_parquet(path, index=False, row_group_size=row_group_size)
     categories_path.write_text(json.dumps(category_contract, indent=2, sort_keys=True), encoding="utf-8")
@@ -661,10 +661,10 @@ def _write_point_lookup_sqlite(frame: Any, path: Path, *, index_name: str, mode:
         raise ValueError(f"unknown metadata index mode: {mode}")
     table = _deduplicate_columns(frame.copy())
     table.insert(0, index_name, table.index.astype(str))
-    if "__bioframe_order" not in table.columns:
-        table.insert(1, "__bioframe_order", range(len(table)))
+    if "__c2g_order" not in table.columns:
+        table.insert(1, "__c2g_order", range(len(table)))
     value_counts = (
-        _low_cardinality_value_counts(table, skip_columns={index_name, "__bioframe_order"})
+        _low_cardinality_value_counts(table, skip_columns={index_name, "__c2g_order"})
         if mode == "online"
         else []
     )
@@ -818,8 +818,8 @@ def _category_source_maps(source_table: str, categories: dict[str, Any]) -> list
         {
             "source_format": "h5ad",
             "source_path": f"{source_table}/{column}/categories",
-            "bioframe_object_type": "category_dictionary",
-            "bioframe_object_id": f"{source_table}.{column}.categories",
+            "c2g_object_type": "category_dictionary",
+            "c2g_object_id": f"{source_table}.{column}.categories",
             "transform_applied": "preserve_category_order_and_codes_dtype",
             "roundtrip_policy": "restore_original_category_order",
             "loss_policy": "lossless",

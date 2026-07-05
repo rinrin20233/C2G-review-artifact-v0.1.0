@@ -6,10 +6,10 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from bioframe.benchmark import run_spatial_query_benchmark
-from bioframe.cli import main
-from bioframe.dataset import open_dataset
-from bioframe.materialize import materialize_h5ad_analysis
+from c2g.benchmark import run_spatial_query_benchmark
+from c2g.cli import main
+from c2g.dataset import open_dataset
+from c2g.materialize import materialize_h5ad_analysis
 
 
 class SpatialQueryBenchmarkTest(unittest.TestCase):
@@ -41,11 +41,11 @@ class SpatialQueryBenchmarkTest(unittest.TestCase):
             )
 
             self.assertEqual(result["benchmark"], "spatial_query_capability")
-            self.assertIn("bioframe_indexed", result["methods"])
-            self.assertIn("bioframe_no_index", result["methods"])
+            self.assertIn("c2g_indexed", result["methods"])
+            self.assertIn("c2g_no_index", result["methods"])
             self.assertIn("raw_artifact_scan", result["methods"])
             self.assertGreater(result["index"]["size_bytes"], 0)
-            indexed_queries = result["methods"]["bioframe_indexed"]["queries"]
+            indexed_queries = result["methods"]["c2g_indexed"]["queries"]
             self.assertIn("q1_window_cells", indexed_queries)
             self.assertIn("q6_transcript_object_in_window", indexed_queries)
             raw_queries = result["methods"]["raw_artifact_scan"]["queries"]
@@ -89,7 +89,7 @@ class SpatialQueryBenchmarkTest(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             payload = json.loads(output_json.read_text(encoding="utf-8"))
             self.assertEqual(payload["target_experiment"], "E2 Spatial Query Capability")
-            self.assertIn("q5_spatial_to_image_patch", payload["methods"]["bioframe_indexed"]["queries"])
+            self.assertIn("q5_spatial_to_image_patch", payload["methods"]["c2g_indexed"]["queries"])
             self.assertIn("raw_artifact_scan", payload["methods"])
 
     def test_spatial_objects_can_use_duckdb_cost_route(self):
@@ -108,21 +108,21 @@ class SpatialQueryBenchmarkTest(unittest.TestCase):
             ds = open_dataset(dataset_dir)
             _attach_media_and_objects(ds, pd=pd)
             ds.spatial.build_object_index(payload_columns=("transcript_id", "gene"))
-            previous = os.environ.get("BIOFRAME_OBJECT_QUERY_DUCKDB_MIN_HITS")
-            os.environ["BIOFRAME_OBJECT_QUERY_DUCKDB_MIN_HITS"] = "0"
+            previous = os.environ.get("C2G_OBJECT_QUERY_DUCKDB_MIN_HITS")
+            os.environ["C2G_OBJECT_QUERY_DUCKDB_MIN_HITS"] = "0"
             try:
                 transcripts = ds.spatial.transcripts(0, 0, 25, 30)
             finally:
                 if previous is None:
-                    os.environ.pop("BIOFRAME_OBJECT_QUERY_DUCKDB_MIN_HITS", None)
+                    os.environ.pop("C2G_OBJECT_QUERY_DUCKDB_MIN_HITS", None)
                 else:
-                    os.environ["BIOFRAME_OBJECT_QUERY_DUCKDB_MIN_HITS"] = previous
+                    os.environ["C2G_OBJECT_QUERY_DUCKDB_MIN_HITS"] = previous
             self.assertEqual(transcripts["transcript_id"].tolist(), ["tx1", "tx2"])
 
 
 def _write_fixture(root, *, ad, np, pd, sparse):
     source = root / "source.h5ad"
-    dataset_dir = root / "fixture.bioframe"
+    dataset_dir = root / "fixture.c2g"
     adata = ad.AnnData(
         X=sparse.csr_matrix(
             np.array(

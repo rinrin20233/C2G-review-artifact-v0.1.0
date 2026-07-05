@@ -1,7 +1,7 @@
 import unittest
 
-from bioframe.h5ad import AnnDataLikeSummary, plan_h5ad_import
-from bioframe.roundtrip import _compare_sparse_slice, check_interop_plan
+from c2g.h5ad import AnnDataLikeSummary, plan_h5ad_import
+from c2g.roundtrip import _compare_sparse_slice, check_interop_plan
 
 
 class RoundTripGateTest(unittest.TestCase):

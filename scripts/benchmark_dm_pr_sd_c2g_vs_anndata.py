@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the legacy AnnData path with BioFrame on DM_PR / DM_SD bin50 data."""
+"""Compare the legacy AnnData path with C2G on DM_PR / DM_SD bin50 data."""
 
 from __future__ import annotations
 
@@ -15,18 +15,18 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from bioframe.dataset import open_dataset
-from bioframe.matrix_store import read_csc_zarr_feature_slice
+from c2g.dataset import open_dataset
+from c2g.matrix_store import read_csc_zarr_feature_slice
 
 
 DEFAULT_SAMPLES = {
     "DM_PR_bin50": {
         "h5ad": "/path/to/local/user/Downloads/DM_PR_analysis/C04874D3.bin50_1.0.h5ad",
-        "bioframe": "/private/tmp/bioframe_dm_pr_bin50.bioframe",
+        "c2g": "/private/tmp/c2g_dm_pr_bin50.c2g",
     },
     "DM_SD_bin50": {
         "h5ad": "/path/to/local/user/Downloads/DM_SD_analysis/D05114A1.bin50_1.0.h5ad",
-        "bioframe": "/private/tmp/bioframe_dm_sd_bin50.bioframe",
+        "c2g": "/private/tmp/c2g_dm_sd_bin50.c2g",
     },
 }
 
@@ -99,17 +99,17 @@ def original_spatial_window(obs: pd.DataFrame, bounds: tuple[float, float, float
     return int(mask.sum())
 
 
-def benchmark_sample(name: str, h5ad_path: Path, bioframe_path: Path, *, limit: int, repeats: int) -> dict[str, Any]:
+def benchmark_sample(name: str, h5ad_path: Path, c2g_path: Path, *, limit: int, repeats: int) -> dict[str, Any]:
     import anndata as ad
 
     sample: dict[str, Any] = {
         "name": name,
         "source_h5ad": str(h5ad_path),
-        "bioframe": str(bioframe_path),
+        "c2g": str(c2g_path),
         "source_size_bytes": h5ad_path.stat().st_size,
-        "bioframe_size_bytes": dir_size(bioframe_path),
+        "c2g_size_bytes": dir_size(c2g_path),
     }
-    sample["bioframe_storage_amp_vs_source"] = sample["bioframe_size_bytes"] / sample["source_size_bytes"]
+    sample["c2g_storage_amp_vs_source"] = sample["c2g_size_bytes"] / sample["source_size_bytes"]
 
     adata, read_times = timed(lambda: ad.read_h5ad(h5ad_path), repeats=1)
     sample["shape"] = [int(adata.n_obs), int(adata.n_vars)]
@@ -125,8 +125,8 @@ def benchmark_sample(name: str, h5ad_path: Path, bioframe_path: Path, *, limit: 
     feature_positions = np.arange(feature_count, dtype=np.int64)
     bounds = spatial_window_from_obs(adata.obs)
 
-    ds, open_times = timed(lambda: open_dataset(bioframe_path), repeats=1)
-    sample["bioframe_open_dataset"] = summarize(open_times)
+    ds, open_times = timed(lambda: open_dataset(c2g_path), repeats=1)
+    sample["c2g_open_dataset"] = summarize(open_times)
 
     selection = ds.query_cells(leiden=leiden, limit=limit)
     features = ds.select_features([str(adata.var.index[index]) for index in feature_positions])
@@ -141,9 +141,9 @@ def benchmark_sample(name: str, h5ad_path: Path, bioframe_path: Path, *, limit: 
     operations["metadata_query"] = {
         "filter": {"leiden": leiden, "limit": limit},
         "original": summarize(original_meta_times),
-        "bioframe": summarize(bio_meta_times),
+        "c2g": summarize(bio_meta_times),
         "rows_original": int(len(original_meta)),
-        "rows_bioframe": int(len(bio_meta)),
+        "rows_c2g": int(len(bio_meta)),
     }
 
     original_slice, original_slice_times = timed(
@@ -154,20 +154,20 @@ def benchmark_sample(name: str, h5ad_path: Path, bioframe_path: Path, *, limit: 
     operations["matrix_cell_slice"] = {
         "shape": [int(len(positions)), int(feature_count)],
         "original": summarize(original_slice_times),
-        "bioframe": summarize(bio_slice_times),
+        "c2g": summarize(bio_slice_times),
         "nnz_original": matrix_nnz(original_slice),
-        "nnz_bioframe": matrix_nnz(bio_slice),
+        "nnz_c2g": matrix_nnz(bio_slice),
     }
 
-    csc_path = bioframe_path / "matrices" / "X.csc.zarr"
+    csc_path = c2g_path / "matrices" / "X.csc.zarr"
     original_feature, original_feature_times = timed(lambda: x_csr[:, :feature_count], repeats=repeats)
     bio_feature, bio_feature_times = timed(lambda: read_csc_zarr_feature_slice(csc_path, 0, feature_count), repeats=repeats)
     operations["matrix_feature_slice"] = {
         "shape": [int(adata.n_obs), int(feature_count)],
         "original": summarize(original_feature_times),
-        "bioframe": summarize(bio_feature_times),
+        "c2g": summarize(bio_feature_times),
         "nnz_original": matrix_nnz(original_feature),
-        "nnz_bioframe": matrix_nnz(bio_feature),
+        "nnz_c2g": matrix_nnz(bio_feature),
     }
 
     original_view, original_view_times = timed(lambda: adata[positions, :][:, feature_positions].copy(), repeats=repeats)
@@ -175,8 +175,8 @@ def benchmark_sample(name: str, h5ad_path: Path, bioframe_path: Path, *, limit: 
     operations["anndata_view"] = {
         "shape": [int(original_view.n_obs), int(original_view.n_vars)],
         "original": summarize(original_view_times),
-        "bioframe": summarize(bio_view_times),
-        "bioframe_obsm_keys": list(bio_view.obsm.keys()),
+        "c2g": summarize(bio_view_times),
+        "c2g_obsm_keys": list(bio_view.obsm.keys()),
     }
 
     original_spatial, original_spatial_times = timed(lambda: original_spatial_window(adata.obs, bounds), repeats=repeats)
@@ -184,9 +184,9 @@ def benchmark_sample(name: str, h5ad_path: Path, bioframe_path: Path, *, limit: 
     operations["spatial_window"] = {
         "bounds": [float(value) for value in bounds],
         "original": summarize(original_spatial_times),
-        "bioframe": summarize(bio_spatial_times),
+        "c2g": summarize(bio_spatial_times),
         "rows_original": int(original_spatial),
-        "rows_bioframe": int(len(bio_spatial)),
+        "rows_c2g": int(len(bio_spatial)),
     }
 
     backed, backed_open_times = timed(lambda: ad.read_h5ad(h5ad_path, backed="r"), repeats=1)
@@ -214,9 +214,9 @@ def benchmark_sample(name: str, h5ad_path: Path, bioframe_path: Path, *, limit: 
     return sample
 
 
-def speedup(original: dict[str, float], bioframe: dict[str, float], key: str = "median_s") -> float | None:
+def speedup(original: dict[str, float], c2g: dict[str, float], key: str = "median_s") -> float | None:
     lhs = original.get(key)
-    rhs = bioframe.get(key)
+    rhs = c2g.get(key)
     if not lhs or not rhs:
         return None
     return float(lhs / rhs)
@@ -224,7 +224,7 @@ def speedup(original: dict[str, float], bioframe: dict[str, float], key: str = "
 
 def write_markdown(results: dict[str, Any], output: Path) -> None:
     lines = [
-        "# DM_PR / DM_SD: AnnData vs BioFrame Benchmark",
+        "# DM_PR / DM_SD: AnnData vs C2G Benchmark",
         "",
         f"- repeats per hot operation: {results['repeats']}",
         f"- selected cells per matrix/view query: {results['limit']}",
@@ -237,32 +237,32 @@ def write_markdown(results: dict[str, Any], output: Path) -> None:
                 "",
                 f"- shape: {sample['shape'][0]:,} cells x {sample['shape'][1]:,} genes",
                 f"- source h5ad: {sample['source_size_bytes'] / 1e6:.1f} MB",
-                f"- BioFrame layout: {sample['bioframe_size_bytes'] / 1e6:.1f} MB ({sample['bioframe_storage_amp_vs_source']:.3f}x source)",
+                f"- C2G layout: {sample['c2g_size_bytes'] / 1e6:.1f} MB ({sample['c2g_storage_amp_vs_source']:.3f}x source)",
                 f"- AnnData full read median: {sample['original_read_h5ad']['median_s']:.3f} s",
                 f"- AnnData backed open median: {sample['original_backed']['open']['median_s']:.3f} s",
-                f"- BioFrame open median: {sample['bioframe_open_dataset']['median_s']:.4f} s",
+                f"- C2G open median: {sample['c2g_open_dataset']['median_s']:.4f} s",
                 "",
-                "| operation | AnnData median ms | BioFrame median ms | speedup (AnnData/BioFrame) | notes |",
+                "| operation | AnnData median ms | C2G median ms | speedup (AnnData/C2G) | notes |",
                 "|---|---:|---:|---:|---|",
             ]
         )
         for op_name, op in sample["operations"].items():
             original = op["original"]
-            bioframe = op["bioframe"]
-            ratio = speedup(original, bioframe)
+            c2g = op["c2g"]
+            ratio = speedup(original, c2g)
             note = ""
             if "shape" in op:
                 note = f"shape={op['shape'][0]}x{op['shape'][1]}"
             elif "rows_original" in op:
-                note = f"rows={op['rows_original']}/{op['rows_bioframe']}"
+                note = f"rows={op['rows_original']}/{op['rows_c2g']}"
             lines.append(
-                f"| {op_name} | {original['median_s'] * 1000:.3f} | {bioframe['median_s'] * 1000:.3f} | "
+                f"| {op_name} | {original['median_s'] * 1000:.3f} | {c2g['median_s'] * 1000:.3f} | "
                 f"{ratio:.2f}x | {note} |"
             )
         lines.extend(
             [
                 "",
-                "| backed operation | AnnData backed median ms | BioFrame median ms | speedup (backed/BioFrame) |",
+                "| backed operation | AnnData backed median ms | C2G median ms | speedup (backed/C2G) |",
                 "|---|---:|---:|---:|",
             ]
         )
@@ -273,11 +273,11 @@ def write_markdown(results: dict[str, Any], output: Path) -> None:
         }
         for backed_name, op_name in backed_name_map.items():
             backed = sample["original_backed"][backed_name]
-            bioframe = sample["operations"][op_name]["bioframe"]
-            ratio = speedup(backed, bioframe)
+            c2g = sample["operations"][op_name]["c2g"]
+            ratio = speedup(backed, c2g)
             lines.append(
                 f"| {backed_name} | {backed['median_s'] * 1000:.3f} | "
-                f"{bioframe['median_s'] * 1000:.3f} | {ratio:.2f}x |"
+                f"{c2g['median_s'] * 1000:.3f} | {ratio:.2f}x |"
             )
         lines.append("")
     output.write_text("\n".join(lines), encoding="utf-8")
@@ -287,8 +287,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=256)
     parser.add_argument("--repeats", type=int, default=5)
-    parser.add_argument("--output-json", type=Path, default=Path("/private/tmp/bioframe_dm_pr_sd_ann_data_vs_bioframe_benchmark.json"))
-    parser.add_argument("--output-md", type=Path, default=Path("/private/tmp/bioframe_dm_pr_sd_ann_data_vs_bioframe_benchmark.md"))
+    parser.add_argument("--output-json", type=Path, default=Path("/private/tmp/c2g_dm_pr_sd_ann_data_vs_c2g_benchmark.json"))
+    parser.add_argument("--output-md", type=Path, default=Path("/private/tmp/c2g_dm_pr_sd_ann_data_vs_c2g_benchmark.md"))
     args = parser.parse_args()
 
     results = {"limit": int(args.limit), "repeats": int(args.repeats), "samples": []}
@@ -297,7 +297,7 @@ def main() -> None:
             benchmark_sample(
                 name,
                 Path(paths["h5ad"]),
-                Path(paths["bioframe"]),
+                Path(paths["c2g"]),
                 limit=int(args.limit),
                 repeats=int(args.repeats),
             )

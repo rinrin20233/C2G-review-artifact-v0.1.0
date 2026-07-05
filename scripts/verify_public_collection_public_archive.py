@@ -281,7 +281,7 @@ def _result(
     member_count: int = 0,
 ) -> dict[str, Any]:
     return {
-        "schema_version": "bioframe.public_collection_public_archive_verification.v1",
+        "schema_version": "c2g.public_collection_public_archive_verification.v1",
         "status": "ok" if not errors else "failed",
         "archive_manifest": str(archive_manifest_path),
         "archive": str(archive_path),

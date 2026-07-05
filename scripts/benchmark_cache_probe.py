@@ -69,7 +69,7 @@ def run_subprocess(code: str) -> dict[str, Any]:
     env["PYTHONPATH"] = "src:."
     completed = subprocess.run(
         [sys.executable, "-c", code],
-        cwd="/path/to/local/user/dev/bioframe",
+        cwd="/path/to/local/user/dev/c2g",
         env=env,
         text=True,
         stdout=subprocess.PIPE,
@@ -118,7 +118,7 @@ def cache_probe_code(workload: str, path: Path) -> str:
         import json
         from time import perf_counter
 
-        from bioframe.dataset import CellSelection, open_dataset
+        from c2g.dataset import CellSelection, open_dataset
 
         path = {path_text!r}
         workload = {workload!r}
@@ -164,7 +164,7 @@ def cache_probe_code(workload: str, path: Path) -> str:
                 obs = ds.obs().head(256)
                 cells = CellSelection(
                     ids=tuple(str(value) for value in obs.index),
-                    positions=tuple(int(value) for value in obs["__bioframe_order"]),
+                    positions=tuple(int(value) for value in obs["__c2g_order"]),
                 )
                 features = ds.select_features(list(ds.var().index[:512]))
                 matrix = ds.X.select(cells=cells, features=features)

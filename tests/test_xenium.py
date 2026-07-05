@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from bioframe.cli import main
-from bioframe.dataset import open_dataset
-from bioframe.xenium import xenium_to_h5ad
+from c2g.cli import main
+from c2g.dataset import open_dataset
+from c2g.xenium import xenium_to_h5ad
 
 
 class XeniumImportTest(unittest.TestCase):
@@ -39,13 +39,13 @@ class XeniumImportTest(unittest.TestCase):
             np.testing.assert_array_equal(adata.obs_names.to_numpy(), np.array(["cell_a", "cell_b", "cell_c"]))
             np.testing.assert_allclose(adata.obsm["spatial"][1], np.array([20.0, 25.0]))
 
-    def test_import_xenium_cli_materializes_bioframe_dataset(self):
+    def test_import_xenium_cli_materializes_c2g_dataset(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             xenium_dir = root / "xenium"
             xenium_dir.mkdir()
             _write_xenium_fixture(xenium_dir)
-            output_dir = root / "xenium.bioframe"
+            output_dir = root / "xenium.c2g"
             work_dir = root / "work"
 
             stdout = StringIO()
@@ -76,7 +76,7 @@ class XeniumImportTest(unittest.TestCase):
             xenium_dir = root / "xenium"
             xenium_dir.mkdir()
             _write_xenium_fixture(xenium_dir)
-            output_dir = root / "xenium.bioframe"
+            output_dir = root / "xenium.c2g"
             work_dir = root / "work"
             report_path = root / "xenium_delivery.json"
             summary_json = root / "xenium_delivery_summary.json"
@@ -132,7 +132,7 @@ class XeniumImportTest(unittest.TestCase):
             self.assertTrue((output_dir / "manifest.json").exists())
             summary = json.loads(summary_json.read_text(encoding="utf-8"))
             self.assertEqual(summary["source"]["x_shape"], [3, 4])
-            self.assertIn("BioFrame Delivery Summary", summary_md.read_text(encoding="utf-8"))
+            self.assertIn("C2G Delivery Summary", summary_md.read_text(encoding="utf-8"))
 
             reuse_report_path = root / "xenium_delivery_reuse.json"
             reuse_summary_json = root / "xenium_delivery_reuse_summary.json"

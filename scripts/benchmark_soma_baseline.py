@@ -11,7 +11,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from bioframe.dataset import CellSelection, open_dataset
+from c2g.dataset import CellSelection, open_dataset
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -47,9 +47,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         return _dry_run_estimate(dataset, args)
     n_cells = min(int(args.max_cells), dataset.shape[0])
     n_features = min(int(args.max_features), dataset.shape[1])
-    cell_ids = tuple(str(value) for value in dataset.obs().sort_values("__bioframe_order").index[:n_cells])
+    cell_ids = tuple(str(value) for value in dataset.obs().sort_values("__c2g_order").index[:n_cells])
     cells = CellSelection(ids=cell_ids, positions=tuple(range(n_cells)))
-    features = dataset.select_features(tuple(str(value) for value in dataset.var().sort_values("__bioframe_order").index[:n_features]))
+    features = dataset.select_features(tuple(str(value) for value in dataset.var().sort_values("__c2g_order").index[:n_features]))
     if _should_use_manual_anndata_view(cells):
         adata = _manual_anndata_view(dataset, cells=cells, features=features)
     else:
@@ -109,7 +109,7 @@ def render_markdown(result: dict[str, Any]) -> str:
             f"- dataset: `{result['dataset_id']}`",
             f"- output soma: `{result['output_soma']}`",
             f"- requested shape: {result['requested_shape'][0]} x {result['requested_shape'][1]}",
-            f"- source BioFrame size bytes: {result['source_bioframe_size_bytes']}",
+            f"- source C2G size bytes: {result['source_c2g_size_bytes']}",
             f"- available bytes: {result['available_bytes']}",
             f"- risk flags: {', '.join(result['risk_flags']) if result['risk_flags'] else 'none'}",
         ]
@@ -139,10 +139,10 @@ def _manual_anndata_view(dataset: Any, *, cells: CellSelection, features: Any) -
     import anndata as ad
 
     matrix = dataset.X.select(cells=cells, features=features)
-    obs = dataset.obs().sort_values("__bioframe_order", kind="mergesort").iloc[list(cells.positions)].copy()
-    var = dataset.var().sort_values("__bioframe_order", kind="mergesort").iloc[list(features.positions)].copy()
-    obs = obs.drop(columns=["__bioframe_order"], errors="ignore")
-    var = var.drop(columns=["__bioframe_order"], errors="ignore")
+    obs = dataset.obs().sort_values("__c2g_order", kind="mergesort").iloc[list(cells.positions)].copy()
+    var = dataset.var().sort_values("__c2g_order", kind="mergesort").iloc[list(features.positions)].copy()
+    obs = obs.drop(columns=["__c2g_order"], errors="ignore")
+    var = var.drop(columns=["__c2g_order"], errors="ignore")
     return ad.AnnData(X=matrix, obs=obs, var=var)
 
 
@@ -157,7 +157,7 @@ def _dry_run_estimate(dataset: Any, args: argparse.Namespace) -> dict[str, Any]:
     source_size = _path_size(dataset.root)
     risk_flags: list[str] = []
     if source_size > int(disk.free):
-        risk_flags.append("source_bioframe_larger_than_available_disk")
+        risk_flags.append("source_c2g_larger_than_available_disk")
     if source_size * 2 > int(disk.free):
         risk_flags.append("likely_insufficient_disk_for_full_soma")
     if requested_cells >= dataset.shape[0] * 0.9 and int(disk.free) < 50 * 1024**3:
@@ -169,7 +169,7 @@ def _dry_run_estimate(dataset: Any, args: argparse.Namespace) -> dict[str, Any]:
         "output_soma": str(args.output_soma),
         "dataset_shape": [int(dataset.shape[0]), int(dataset.shape[1])],
         "requested_shape": [int(requested_cells), int(requested_features)],
-        "source_bioframe_size_bytes": int(source_size),
+        "source_c2g_size_bytes": int(source_size),
         "available_bytes": int(disk.free),
         "risk_flags": risk_flags,
         "notes": [

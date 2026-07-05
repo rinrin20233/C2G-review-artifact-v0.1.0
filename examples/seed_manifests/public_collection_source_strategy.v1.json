@@ -1,6 +1,6 @@
 {
-  "schema_version": "bioframe.public_collection_source_strategy.v1",
-  "name": "BioFrame public collection monthly source strategy",
+  "schema_version": "c2g.public_collection_source_strategy.v1",
+  "name": "C2G public collection monthly source strategy",
   "description": "Bounded monthly discovery strategy for single-cell and spatial omics public collection candidates.",
   "source_policy": {
     "include_domains": ["single_cell_omics", "spatial_omics"],

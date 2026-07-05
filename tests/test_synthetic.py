@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from bioframe.synthetic import generate_synthetic_h5ad
+from c2g.synthetic import generate_synthetic_h5ad
 
 
 class SyntheticGeneratorTest(unittest.TestCase):

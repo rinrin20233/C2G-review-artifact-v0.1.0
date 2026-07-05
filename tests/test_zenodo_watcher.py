@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from bioframe.watchers.curated_assets import audit_curated_asset_manifests, watch_curated_assets_offline
-from bioframe.watchers.zenodo import (
+from c2g.watchers.curated_assets import audit_curated_asset_manifests, watch_curated_assets_offline
+from c2g.watchers.zenodo import (
     export_zenodo_records_manifest,
     export_zenodo_search_manifest,
     zenodo_record_manifest_rows,
@@ -100,7 +100,7 @@ class ZenodoWatcherTest(unittest.TestCase):
                 ],
             }
 
-            with mock.patch("bioframe.watchers.zenodo._fetch_json", return_value=record):
+            with mock.patch("c2g.watchers.zenodo._fetch_json", return_value=record):
                 result = export_zenodo_records_manifest(
                     output,
                     record_ids=["67890"],
@@ -185,7 +185,7 @@ class ZenodoWatcherTest(unittest.TestCase):
                 }
             }
 
-            with mock.patch("bioframe.watchers.zenodo._fetch_json", return_value=payload) as fetch:
+            with mock.patch("c2g.watchers.zenodo._fetch_json", return_value=payload) as fetch:
                 result = export_zenodo_search_manifest(
                     output,
                     query="h5ad single-cell",

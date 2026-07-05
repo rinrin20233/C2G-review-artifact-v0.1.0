@@ -91,7 +91,7 @@ def build_monthly_handoff(root: Path, *, month: str, version: str) -> dict[str, 
         missing_artifacts=missing_artifacts,
     )
     return {
-        "schema_version": "bioframe.public_collection_monthly_handoff.v1",
+        "schema_version": "c2g.public_collection_monthly_handoff.v1",
         "status": status,
         "created_at": _utc_now(),
         "root": str(root),

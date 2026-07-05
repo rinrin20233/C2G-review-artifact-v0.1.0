@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Verify a BioFrame public collection handoff bundle manifest."""
+"""Verify a C2G public collection handoff bundle manifest."""
 
 from __future__ import annotations
 

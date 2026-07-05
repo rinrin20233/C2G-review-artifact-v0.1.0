@@ -164,10 +164,10 @@ jobs:
             exit 1
           fi
           mkdir -p ci_artifacts
-          bioframe audit-delivery-acceptance-spec "$ACCEPTANCE_SPEC" \
+          c2g audit-delivery-acceptance-spec "$ACCEPTANCE_SPEC" \
             --output-json ci_artifacts/delivery_acceptance_spec_audit.json \
             --output-md ci_artifacts/delivery_acceptance_spec_audit.md
-          bioframe accept-delivery-release-spec "$ACCEPTANCE_SPEC" \
+          c2g accept-delivery-release-spec "$ACCEPTANCE_SPEC" \
             --output-json ci_artifacts/delivery_acceptance.json \
             --output-md ci_artifacts/delivery_acceptance.md
 
@@ -191,13 +191,13 @@ jobs:
             REQUIRE_ARGS="--require-no-warnings"
           fi
           if [ -n "$EXPECTED_ARCHIVE_SHA256" ]; then
-            bioframe verify-delivery-package "$DELIVERY_PACKAGE" \
+            c2g verify-delivery-package "$DELIVERY_PACKAGE" \
               --expected-sha256 "$EXPECTED_ARCHIVE_SHA256" \
               $REQUIRE_ARGS \
               --output-json ci_artifacts/delivery_package_verification.json \
               --output-md ci_artifacts/delivery_package_verification.md
           else
-            bioframe verify-delivery-package "$DELIVERY_PACKAGE" \
+            c2g verify-delivery-package "$DELIVERY_PACKAGE" \
               $REQUIRE_ARGS \
               --output-json ci_artifacts/delivery_package_verification.json \
               --output-md ci_artifacts/delivery_package_verification.md
@@ -218,12 +218,12 @@ jobs:
           fi
           mkdir -p ci_artifacts
           if [ -n "$EXPECTED_ARCHIVE_SHA256" ]; then
-            bioframe verify-delivery-evidence-archive "$EVIDENCE_ARCHIVE" \
+            c2g verify-delivery-evidence-archive "$EVIDENCE_ARCHIVE" \
               --expected-sha256 "$EXPECTED_ARCHIVE_SHA256" \
               --output-json ci_artifacts/delivery_evidence_archive_verification.json \
               --output-md ci_artifacts/delivery_evidence_archive_verification.md
           else
-            bioframe verify-delivery-evidence-archive "$EVIDENCE_ARCHIVE" \
+            c2g verify-delivery-evidence-archive "$EVIDENCE_ARCHIVE" \
               --output-json ci_artifacts/delivery_evidence_archive_verification.json \
               --output-md ci_artifacts/delivery_evidence_archive_verification.md
           fi
@@ -246,7 +246,7 @@ jobs:
           if [ "$DELIVERY_SOURCE_SHA256" = "true" ]; then
             SOURCE_AUDIT_ARGS+=(--sha256)
           fi
-          bioframe audit-delivery-source "$DELIVERY_SOURCE_SUMMARY" \
+          c2g audit-delivery-source "$DELIVERY_SOURCE_SUMMARY" \
             "${SOURCE_AUDIT_ARGS[@]}" \
             --output-json ci_artifacts/delivery_source_audit.json \
             --output-md ci_artifacts/delivery_source_audit.md
@@ -286,7 +286,7 @@ jobs:
           if [ "$BASELINE_REQUIRE_NO_WARNINGS" = "true" ]; then
             PROMOTE_ARGS+=(--require-no-warnings)
           fi
-          bioframe promote-delivery-baseline "$BASELINE_DASHBOARD" "$BASELINE_DIR" \
+          c2g promote-delivery-baseline "$BASELINE_DASHBOARD" "$BASELINE_DIR" \
             "${PROMOTE_ARGS[@]}" \
             --output-json ci_artifacts/delivery_baseline_promotion.json \
             --output-md ci_artifacts/delivery_baseline_promotion.md
@@ -313,7 +313,7 @@ jobs:
             exit 1
           fi
           mkdir -p ci_artifacts
-          bioframe audit-delivery-baseline "$DRIFT_BASELINE_DIR" "$DRIFT_CURRENT_DASHBOARD" \
+          c2g audit-delivery-baseline "$DRIFT_BASELINE_DIR" "$DRIFT_CURRENT_DASHBOARD" \
             --output-json ci_artifacts/delivery_baseline_drift.json \
             --output-md ci_artifacts/delivery_baseline_drift.md
 
@@ -344,7 +344,7 @@ jobs:
           if [ "$RELEASE_SUMMARY_REQUIRE_SAME_DATASETS" = "true" ]; then
             SUMMARY_COMPARE_ARGS+=(--require-same-datasets)
           fi
-          bioframe compare-delivery-release-summaries \
+          c2g compare-delivery-release-summaries \
             "$RELEASE_SUMMARY_BASELINE" \
             "$RELEASE_SUMMARY_CURRENT" \
             "${SUMMARY_COMPARE_ARGS[@]}" \
@@ -436,7 +436,7 @@ jobs:
           if [ "$BUILD_RELEASE_REQUIRE_NO_WARNINGS" = "true" ]; then
             BUILD_ARGS+=(--require-no-warnings)
           fi
-          bioframe build-delivery-release "$BUILD_RELEASE_DIR" \
+          c2g build-delivery-release "$BUILD_RELEASE_DIR" \
             "${SUMMARY_ARGS[@]}" \
             "${SOURCE_AUDIT_ARGS[@]}" \
             "${DISCOVERY_REPORT_ARGS[@]}" \
@@ -466,7 +466,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bioframe-ci-artifacts
+          name: c2g-ci-artifacts
           path: ci_artifacts/
           if-no-files-found: ignore
           retention-days: 14

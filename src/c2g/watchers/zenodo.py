@@ -195,7 +195,7 @@ def zenodo_record_manifest_rows(
 
 
 def _fetch_json(url: str) -> Any:
-    request = urllib.request.Request(url, headers={"User-Agent": "bioframe-datasetops/0.1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "c2g-datasetops/0.1"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.loads(response.read().decode("utf-8"))
 

@@ -62,7 +62,7 @@ def build_acceptance_decision(
 
     status = "accepted" if decision == "accepted_for_publication" else "rejected"
     return {
-        "schema_version": "bioframe.public_collection_acceptance_decision.v1",
+        "schema_version": "c2g.public_collection_acceptance_decision.v1",
         "status": status,
         "decision": decision,
         "accepted_at": _utc_now(),

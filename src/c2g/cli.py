@@ -1,4 +1,4 @@
-"""Command line interface for the BioFrame prototype."""
+"""Command line interface for the C2G prototype."""
 
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ from pathlib import Path
 from time import perf_counter
 from typing import Callable
 
-from bioframe.dataset import open_dataset
-from bioframe.export_h5ad import export_h5ad_analysis
-from bioframe.h5ad import AnnDataLikeSummary, inspect_h5ad, plan_h5ad_import
-from bioframe.benchmark import (
+from c2g.dataset import open_dataset
+from c2g.export_h5ad import export_h5ad_analysis
+from c2g.h5ad import AnnDataLikeSummary, inspect_h5ad, plan_h5ad_import
+from c2g.benchmark import (
     check_benchmark_readiness,
     run_analysis_smoke_benchmark,
     run_analysis_microbenchmark,
@@ -30,12 +30,12 @@ from bioframe.benchmark import (
     run_spatial_query_benchmark,
     storage_amplification_report,
 )
-from bioframe.cellxgene import (
+from c2g.cellxgene import (
     acquire_cellxgene_census_chunks,
     fetch_cellxgene_census_h5ad,
     summarize_cellxgene_acquisition,
 )
-from bioframe.datasetops import (
+from c2g.datasetops import (
     audit_release,
     assemble_monthly_layered_catalog,
     build_release_candidate,
@@ -61,19 +61,19 @@ from bioframe.datasetops import (
     verify_release_bundle,
     write_review_queue,
 )
-from bioframe.interop import manifest_from_interop_plan
-from bioframe.lifecycle import evict_layouts, optimize_profile
-from bioframe.manifest import validate_manifest
-from bioframe.materialize import materialize_h5ad_analysis
-from bioframe.roundtrip import assert_anndata_equal, check_interop_plan, compare_h5ad_backed
-from bioframe.synthetic import generate_synthetic_h5ad
-from bioframe.training_shards import (
+from c2g.interop import manifest_from_interop_plan
+from c2g.lifecycle import evict_layouts, optimize_profile
+from c2g.manifest import validate_manifest
+from c2g.materialize import materialize_h5ad_analysis
+from c2g.roundtrip import assert_anndata_equal, check_interop_plan, compare_h5ad_backed
+from c2g.synthetic import generate_synthetic_h5ad
+from c2g.training_shards import (
     audit_training_shards,
     benchmark_training_shards,
     write_rna_training_shards,
 )
-from bioframe.watchers.cellxgene import export_cellxgene_discover_api_manifest, watch_cellxgene_offline
-from bioframe.watchers.curated_assets import (
+from c2g.watchers.cellxgene import export_cellxgene_discover_api_manifest, watch_cellxgene_offline
+from c2g.watchers.curated_assets import (
     audit_curated_asset_manifests,
     enrich_curated_asset_manifest,
     run_curated_assets_monthly_release,
@@ -81,23 +81,23 @@ from bioframe.watchers.curated_assets import (
     triage_curated_asset_manifests,
     watch_curated_assets_offline,
 )
-from bioframe.watchers.geo import export_geo_search_manifest, export_geo_series_manifest, watch_geo_offline
-from bioframe.watchers.htan import watch_htan_offline
-from bioframe.watchers.zenodo import export_zenodo_records_manifest, export_zenodo_search_manifest
-from bioframe.workloads import workload_table
-from bioframe.xenium import xenium_to_h5ad
+from c2g.watchers.geo import export_geo_search_manifest, export_geo_series_manifest, watch_geo_offline
+from c2g.watchers.htan import watch_htan_offline
+from c2g.watchers.zenodo import export_zenodo_records_manifest, export_zenodo_search_manifest
+from c2g.workloads import workload_table
+from c2g.xenium import xenium_to_h5ad
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="bioframe")
+    parser = argparse.ArgumentParser(prog="c2g")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    validate_parser = subparsers.add_parser("validate", help="validate a BioFrame manifest")
+    validate_parser = subparsers.add_parser("validate", help="validate a C2G manifest")
     validate_parser.add_argument("manifest", type=Path)
 
     inspect_h5ad_parser = subparsers.add_parser(
         "inspect-h5ad",
-        help="inspect an h5ad file and emit a BioFrame interop plan",
+        help="inspect an h5ad file and emit a C2G interop plan",
     )
     inspect_h5ad_parser.add_argument("path", type=Path)
     inspect_h5ad_parser.add_argument("--dataset-id")
@@ -182,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
 
     deliver_h5ad_parser = subparsers.add_parser(
         "deliver-h5ad",
-        help="discover an h5ad and produce or refresh a delivery-grade BioFrame audit",
+        help="discover an h5ad and produce or refresh a delivery-grade C2G audit",
     )
     deliver_h5ad_parser.add_argument("roots", nargs="+", type=Path)
     deliver_h5ad_parser.add_argument("output_dir", type=Path)
@@ -268,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
 
     materialize_parser = subparsers.add_parser(
         "materialize-h5ad-analysis",
-        help="materialize an h5ad file into a minimal BioFrame analysis layout",
+        help="materialize an h5ad file into a minimal C2G analysis layout",
     )
     materialize_parser.add_argument("source", type=Path)
     materialize_parser.add_argument("output_dir", type=Path)
@@ -281,7 +281,7 @@ def main(argv: list[str] | None = None) -> int:
 
     import_parser = subparsers.add_parser(
         "import",
-        help="import an h5ad file into a BioFrame dataset directory",
+        help="import an h5ad file into a C2G dataset directory",
     )
     import_parser.add_argument("source", type=Path)
     import_parser.add_argument("output_dir", type=Path)
@@ -305,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
 
     xenium_import_parser = subparsers.add_parser(
         "import-xenium",
-        help="convert a local 10x Xenium output bundle and import it into BioFrame",
+        help="convert a local 10x Xenium output bundle and import it into C2G",
     )
     xenium_import_parser.add_argument("xenium_dir", type=Path)
     xenium_import_parser.add_argument("output_dir", type=Path)
@@ -321,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
 
     deliver_xenium_parser = subparsers.add_parser(
         "deliver-xenium",
-        help="convert/import or refresh-audit a local 10x Xenium BioFrame delivery",
+        help="convert/import or refresh-audit a local 10x Xenium C2G delivery",
     )
     deliver_xenium_parser.add_argument("xenium_dir", type=Path)
     deliver_xenium_parser.add_argument("output_dir", type=Path)
@@ -726,7 +726,7 @@ def main(argv: list[str] | None = None) -> int:
 
     optimize_parser = subparsers.add_parser(
         "optimize",
-        help="materialize derived BioFrame layouts for analysis or training",
+        help="materialize derived C2G layouts for analysis or training",
     )
     optimize_parser.add_argument("manifest", type=Path)
     optimize_parser.add_argument("--for", dest="profile", choices=["analysis", "training"], required=True)
@@ -744,7 +744,7 @@ def main(argv: list[str] | None = None) -> int:
 
     evict_parser = subparsers.add_parser(
         "evict",
-        help="remove derived BioFrame layouts while keeping the lossless core",
+        help="remove derived C2G layouts while keeping the lossless core",
     )
     evict_parser.add_argument("manifest", type=Path)
     evict_parser.add_argument("--profile", choices=["analysis", "training"])
@@ -754,25 +754,25 @@ def main(argv: list[str] | None = None) -> int:
 
     readiness_parser = subparsers.add_parser(
         "readiness",
-        help="check benchmark workload readiness for a BioFrame manifest",
+        help="check benchmark workload readiness for a C2G manifest",
     )
     readiness_parser.add_argument("manifest", type=Path)
 
     status_parser = subparsers.add_parser(
         "status",
-        help="summarize BioFrame dataset lifecycle status",
+        help="summarize C2G dataset lifecycle status",
     )
     status_parser.add_argument("manifest", type=Path)
 
     inspect_parser = subparsers.add_parser(
         "inspect",
-        help="inspect BioFrame layouts, artifacts, and source-map coverage",
+        help="inspect C2G layouts, artifacts, and source-map coverage",
     )
     inspect_parser.add_argument("manifest", type=Path)
 
     verify_roundtrip_parser = subparsers.add_parser(
         "verify-roundtrip",
-        help="export a BioFrame dataset and compare it with the original h5ad",
+        help="export a C2G dataset and compare it with the original h5ad",
     )
     verify_roundtrip_parser.add_argument("manifest", type=Path)
     verify_roundtrip_parser.add_argument("--source", type=Path)
@@ -827,7 +827,7 @@ def main(argv: list[str] | None = None) -> int:
 
     write_shards_parser = subparsers.add_parser(
         "write-training-shards",
-        help="write RNA sparse-token training shards from a BioFrame analysis manifest",
+        help="write RNA sparse-token training shards from a C2G analysis manifest",
     )
     write_shards_parser.add_argument("analysis_manifest", type=Path)
     write_shards_parser.add_argument("output_dir", type=Path)
@@ -852,7 +852,7 @@ def main(argv: list[str] | None = None) -> int:
 
     export_h5ad_parser = subparsers.add_parser(
         "export-h5ad",
-        help="export a BioFrame analysis layout back to h5ad",
+        help="export a C2G analysis layout back to h5ad",
     )
     export_h5ad_parser.add_argument("manifest", type=Path)
     export_h5ad_parser.add_argument("output", type=Path)
@@ -887,7 +887,7 @@ def main(argv: list[str] | None = None) -> int:
 
     e2e_parser = subparsers.add_parser(
         "benchmark-e2e",
-        help="run an end-to-end BioFrame import/optimize/analysis/training benchmark",
+        help="run an end-to-end C2G import/optimize/analysis/training benchmark",
     )
     e2e_parser.add_argument("source", type=Path)
     e2e_parser.add_argument("output_dir", type=Path)
@@ -934,7 +934,7 @@ def main(argv: list[str] | None = None) -> int:
 
     artifact_benchmark_parser = subparsers.add_parser(
         "benchmark-artifact",
-        help="audit an existing BioFrame artifact without re-importing or rewriting layouts",
+        help="audit an existing C2G artifact without re-importing or rewriting layouts",
     )
     artifact_benchmark_parser.add_argument("manifest", type=Path)
     artifact_benchmark_parser.add_argument("--source", type=Path)
@@ -972,9 +972,9 @@ def main(argv: list[str] | None = None) -> int:
 
     spatial_query_parser = subparsers.add_parser(
         "benchmark-spatial-query",
-        help="benchmark BioFrame indexed vs no-index spatial query workloads",
+        help="benchmark C2G indexed vs no-index spatial query workloads",
     )
-    spatial_query_parser.add_argument("manifest", type=Path, help="BioFrame manifest.json or dataset directory")
+    spatial_query_parser.add_argument("manifest", type=Path, help="C2G manifest.json or dataset directory")
     spatial_query_parser.add_argument("--iterations", type=int, default=20)
     spatial_query_parser.add_argument("--warmup", type=int, default=3)
     spatial_query_parser.add_argument("--seed", type=int, default=1)
@@ -991,7 +991,7 @@ def main(argv: list[str] | None = None) -> int:
 
     storage_parser = subparsers.add_parser(
         "storage-report",
-        help="report source and materialized layout sizes for a BioFrame manifest",
+        help="report source and materialized layout sizes for a C2G manifest",
     )
     storage_parser.add_argument("manifest", type=Path)
 
@@ -1281,7 +1281,7 @@ def main(argv: list[str] | None = None) -> int:
 
     datasetops_convert_parser = subparsers.add_parser(
         "datasets-convert",
-        help="convert monthly DatasetOps sources into canonical BioFrame layouts",
+        help="convert monthly DatasetOps sources into canonical C2G layouts",
     )
     datasetops_convert_parser.add_argument("root", type=Path)
     datasetops_convert_parser.add_argument("--month", required=True)
@@ -1764,7 +1764,7 @@ def _build_delivery_source_audit(summary_path: Path, *, include_sha256: bool) ->
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return {
-            "schema_version": "bioframe.delivery_source_audit.v1",
+            "schema_version": "c2g.delivery_source_audit.v1",
             "status": "fail",
             "summary_path": str(summary_path),
             "include_sha256": include_sha256,
@@ -1845,7 +1845,7 @@ def _build_delivery_source_audit(summary_path: Path, *, include_sha256: bool) ->
                 }
             )
     return {
-        "schema_version": "bioframe.delivery_source_audit.v1",
+        "schema_version": "c2g.delivery_source_audit.v1",
         "status": "pass" if not failures else "fail",
         "summary_path": str(summary_path),
         "dataset_id": summary.get("dataset_id") if isinstance(summary, dict) else None,
@@ -1891,7 +1891,7 @@ def _delivery_source_field_check(
 
 def _delivery_source_audit_markdown(report: dict[str, object]) -> str:
     lines = [
-        "# BioFrame Delivery Source Audit",
+        "# C2G Delivery Source Audit",
         "",
         "## Status",
         "",
@@ -2771,7 +2771,7 @@ def _verify_roundtrip(args: argparse.Namespace) -> int:
         export_path = args.export_path
         if export_path is None:
             tempdir = tempfile.TemporaryDirectory()
-            export_path = Path(tempdir.name) / "bioframe_roundtrip.h5ad"
+            export_path = Path(tempdir.name) / "c2g_roundtrip.h5ad"
         exported = export_h5ad_analysis(data, root=args.manifest.parent, output_path=export_path)
         comparison = _assert_export_matches_source(data, source=source, export_path=export_path)
     except Exception as exc:
@@ -3707,7 +3707,7 @@ def _build_delivery_baseline_drift_report(
     baseline_check = _load_delivery_baseline(baseline_dir)
     if baseline_check["status"] != "pass":
         return {
-            "schema_version": "bioframe.delivery_drift.v1",
+            "schema_version": "c2g.delivery_drift.v1",
             "status": "fail",
             "baseline_dir": str(baseline_dir),
             "current_path": str(current_dashboard),
@@ -3767,7 +3767,7 @@ def _load_delivery_baseline(baseline_dir: Path) -> dict[str, object]:
                 manifest = loaded
         except (OSError, json.JSONDecodeError) as exc:
             failures.append(f"baseline_manifest_read_error={exc}")
-    if manifest and manifest.get("schema_version") != "bioframe.delivery_baseline.v1":
+    if manifest and manifest.get("schema_version") != "c2g.delivery_baseline.v1":
         failures.append(f"baseline_manifest_schema_version={manifest.get('schema_version')}")
     manifest_dashboard = manifest.get("dashboard") if manifest else None
     if manifest_dashboard:
@@ -3791,7 +3791,7 @@ def _load_delivery_baseline(baseline_dir: Path) -> dict[str, object]:
         except (OSError, json.JSONDecodeError) as exc:
             failures.append(f"baseline_dashboard_read_error={exc}")
     return {
-        "schema_version": "bioframe.delivery_baseline_check.v1",
+        "schema_version": "c2g.delivery_baseline_check.v1",
         "status": "pass" if not failures else "fail",
         "baseline_dir": str(baseline_dir),
         "manifest_path": str(manifest_path),
@@ -3852,9 +3852,9 @@ def _delivery_evidence_bundle_readme(evidence: dict[str, object]) -> str:
     if not isinstance(drift, dict):
         drift = {}
     lines = [
-        "# BioFrame Delivery Evidence Bundle",
+        "# C2G Delivery Evidence Bundle",
         "",
-        "This directory contains the small, portable evidence files for a BioFrame real-data delivery run.",
+        "This directory contains the small, portable evidence files for a C2G real-data delivery run.",
         "",
         "## Status",
         "",
@@ -3875,17 +3875,17 @@ def _delivery_evidence_bundle_readme(evidence: dict[str, object]) -> str:
         "Recommended receiver-side check:",
         "",
         "```bash",
-        "bioframe verify-delivery-package . --require-no-warnings",
+        "c2g verify-delivery-package . --require-no-warnings",
         "```",
         "",
         "Lower-level checks:",
         "",
         "```bash",
-        "bioframe verify-delivery-evidence delivery_evidence.json --bundle-dir . --prefer-bundle",
+        "c2g verify-delivery-evidence delivery_evidence.json --bundle-dir . --prefer-bundle",
         "```",
         "",
         "```bash",
-        "bioframe accept-delivery-release-spec delivery_acceptance_spec.json",
+        "c2g accept-delivery-release-spec delivery_acceptance_spec.json",
         "```",
         "",
     ]
@@ -3917,7 +3917,7 @@ def _delivery_bundle_acceptance_spec(evidence: dict[str, object]) -> dict[str, o
     if drift_path is not None:
         spec_artifacts["drift_report"] = drift_path
     return {
-        "schema_version": "bioframe.delivery_acceptance_spec.v1",
+        "schema_version": "c2g.delivery_acceptance_spec.v1",
         "release_id": evidence.get("release_id"),
         "require_no_warnings": False,
         "artifacts": spec_artifacts,
@@ -4525,7 +4525,7 @@ def _delivery_release_pipeline_report(
     artifacts: dict[str, object],
 ) -> dict[str, object]:
     return {
-        "schema_version": "bioframe.delivery_release_pipeline.v1",
+        "schema_version": "c2g.delivery_release_pipeline.v1",
         "status": "pass" if not failures else "fail",
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "release_id": release_id,
@@ -4545,7 +4545,7 @@ def _delivery_release_pipeline_markdown(report: dict[str, object]) -> str:
     if not isinstance(artifacts, dict):
         artifacts = {}
     lines = [
-        "# BioFrame Delivery Release Pipeline",
+        "# C2G Delivery Release Pipeline",
         "",
         "## Status",
         "",
@@ -4612,7 +4612,7 @@ def _delivery_release_pipeline_index(report: dict[str, object]) -> dict[str, obj
                 record["release_relative_path"] = str(path)
             files.append(record)
     return {
-        "schema_version": "bioframe.delivery_release_index.v1",
+        "schema_version": "c2g.delivery_release_index.v1",
         "status": report.get("status"),
         "release_id": report.get("release_id"),
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -4623,8 +4623,8 @@ def _delivery_release_pipeline_index(report: dict[str, object]) -> dict[str, obj
         "artifacts": artifacts,
         "files": files,
         "recommended_receiver_checks": [
-            "bioframe verify-delivery-package delivery_handoff.tar.gz --expected-sha256 <handoff_sha256>",
-            "bioframe accept-delivery-release-spec delivery_acceptance_spec.json",
+            "c2g verify-delivery-package delivery_handoff.tar.gz --expected-sha256 <handoff_sha256>",
+            "c2g accept-delivery-release-spec delivery_acceptance_spec.json",
         ],
     }
 
@@ -4634,7 +4634,7 @@ def _delivery_release_pipeline_index_markdown(index: dict[str, object]) -> str:
     if not isinstance(files, list):
         files = []
     lines = [
-        "# BioFrame Delivery Release Index",
+        "# C2G Delivery Release Index",
         "",
         "## Status",
         "",
@@ -4679,14 +4679,14 @@ def _delivery_release_pipeline_readme(report: dict[str, object], index: dict[str
         if isinstance(item, dict) and item.get("kind") == "handoff_archive":
             handoff_sha = item.get("sha256")
             break
-    verify_command = "bioframe verify-delivery-package delivery_handoff.tar.gz"
+    verify_command = "c2g verify-delivery-package delivery_handoff.tar.gz"
     if handoff_sha:
         verify_command += f" --expected-sha256 {handoff_sha}"
     return "\n".join(
         [
-            "# BioFrame Delivery Release",
+            "# C2G Delivery Release",
             "",
-            "This directory is a complete BioFrame delivery release package.",
+            "This directory is a complete C2G delivery release package.",
             "",
             "## Status",
             "",
@@ -4706,7 +4706,7 @@ def _delivery_release_pipeline_readme(report: dict[str, object], index: dict[str
             "Verify the pinned acceptance contract:",
             "",
             "```bash",
-            "bioframe accept-delivery-release-spec delivery_acceptance_spec.json",
+            "c2g accept-delivery-release-spec delivery_acceptance_spec.json",
             "```",
             "",
             "## Key Files",
@@ -4743,7 +4743,7 @@ def _build_delivery_release_index_verification(
     except (OSError, json.JSONDecodeError) as exc:
         failures.append(f"index_read_error={exc}")
 
-    if index and index.get("schema_version") != "bioframe.delivery_release_index.v1":
+    if index and index.get("schema_version") != "c2g.delivery_release_index.v1":
         failures.append(f"schema_version={index.get('schema_version')}")
     if index.get("status") != "pass":
         failures.append(f"index_status={index.get('status')}")
@@ -4830,7 +4830,7 @@ def _build_delivery_release_index_verification(
     failures = list(dict.fromkeys(failures))
     warnings = list(dict.fromkeys(warnings))
     return {
-        "schema_version": "bioframe.delivery_release_index_verification.v1",
+        "schema_version": "c2g.delivery_release_index_verification.v1",
         "status": "pass" if not failures else "fail",
         "index_json": str(index_json),
         "release_id": index.get("release_id"),
@@ -4892,7 +4892,7 @@ def _delivery_release_index_verification_markdown(report: dict[str, object]) -> 
     if not isinstance(semantic_checks, list):
         semantic_checks = []
     lines = [
-        "# BioFrame Delivery Release Index Verification",
+        "# C2G Delivery Release Index Verification",
         "",
         "## Status",
         "",
@@ -4971,7 +4971,7 @@ def _build_delivery_release_dir_archive(*, release_dir: Path, archive_path: Path
         _write_delivery_release_dir_tarball(release_dir, archive_path, files)
         archive_record = _evidence_file_record(archive_path, "delivery_release_dir_archive")
     return {
-        "schema_version": "bioframe.delivery_release_dir_archive.v1",
+        "schema_version": "c2g.delivery_release_dir_archive.v1",
         "status": "pass" if not failures else "fail",
         "release_dir": str(release_dir),
         "archive": archive_record,
@@ -5039,7 +5039,7 @@ def _build_delivery_release_dir_archive_verification(
     failures = list(dict.fromkeys(failures))
     warnings = list(dict.fromkeys(warnings))
     return {
-        "schema_version": "bioframe.delivery_release_dir_archive_verification.v1",
+        "schema_version": "c2g.delivery_release_dir_archive_verification.v1",
         "status": "pass" if not failures else "fail",
         "archive_path": str(archive_path),
         "archive": archive_record,
@@ -5083,7 +5083,7 @@ def _delivery_release_dir_archive_markdown(report: dict[str, object]) -> str:
     if not isinstance(files, list):
         files = []
     lines = [
-        "# BioFrame Delivery Release Directory Archive",
+        "# C2G Delivery Release Directory Archive",
         "",
         "## Status",
         "",
@@ -5123,7 +5123,7 @@ def _delivery_release_dir_archive_verification_markdown(report: dict[str, object
     if not isinstance(members, list):
         members = []
     lines = [
-        "# BioFrame Delivery Release Directory Archive Verification",
+        "# C2G Delivery Release Directory Archive Verification",
         "",
         "## Status",
         "",
@@ -5174,7 +5174,7 @@ def _build_delivery_release_handoff(
         failures.append("no_packages")
     if failures:
         return {
-            "schema_version": "bioframe.delivery_release_handoff.v1",
+            "schema_version": "c2g.delivery_release_handoff.v1",
             "status": "fail",
             "release_id": release_id,
             "output_dir": str(output_dir),
@@ -5224,7 +5224,7 @@ def _build_delivery_release_handoff(
         failures.append(f"verification_status={verification.get('status')}")
     failures = list(dict.fromkeys(failures))
     return {
-        "schema_version": "bioframe.delivery_release_handoff.v1",
+        "schema_version": "c2g.delivery_release_handoff.v1",
         "status": "pass" if not failures else "fail",
         "release_id": release_id,
         "output_dir": str(output_dir),
@@ -5242,9 +5242,9 @@ def _build_delivery_release_handoff(
 def _delivery_release_handoff_readme(manifest: dict[str, object]) -> str:
     return "\n".join(
         [
-            "# BioFrame Delivery Release Handoff",
+            "# C2G Delivery Release Handoff",
             "",
-            "This directory is a self-contained BioFrame delivery handoff package.",
+            "This directory is a self-contained C2G delivery handoff package.",
             "",
             "## Status",
             "",
@@ -5255,13 +5255,13 @@ def _delivery_release_handoff_readme(manifest: dict[str, object]) -> str:
             "## Verify",
             "",
             "```bash",
-            "bioframe verify-delivery-package .",
+            "c2g verify-delivery-package .",
             "```",
             "",
             "Equivalent explicit manifest check:",
             "",
             "```bash",
-            "bioframe verify-delivery-package delivery_release_manifest.json",
+            "c2g verify-delivery-package delivery_release_manifest.json",
             "```",
             "",
             "## Files",
@@ -5276,7 +5276,7 @@ def _delivery_release_handoff_readme(manifest: dict[str, object]) -> str:
 
 def _delivery_release_handoff_markdown(report: dict[str, object]) -> str:
     lines = [
-        "# BioFrame Delivery Release Handoff",
+        "# C2G Delivery Release Handoff",
         "",
         "## Status",
         "",
@@ -5322,7 +5322,7 @@ def _build_delivery_release_archive(*, handoff_dir: Path, archive_path: Path) ->
         _write_delivery_release_handoff_tarball(handoff_dir, archive_path, files)
         archive_record = _evidence_file_record(archive_path, "delivery_release_archive")
     return {
-        "schema_version": "bioframe.delivery_release_archive.v1",
+        "schema_version": "c2g.delivery_release_archive.v1",
         "status": "pass" if not failures else "fail",
         "handoff_dir": str(handoff_dir),
         "archive": archive_record,
@@ -5378,7 +5378,7 @@ def _build_delivery_release_archive_verification(
                     if handoff_verification.get("status") != "pass":
                         failures.append(f"handoff_status={handoff_verification.get('status')}")
     return {
-        "schema_version": "bioframe.delivery_release_archive_verification.v1",
+        "schema_version": "c2g.delivery_release_archive_verification.v1",
         "status": "pass" if not failures else "fail",
         "archive_path": str(archive_path),
         "archive": archive_record,
@@ -5420,7 +5420,7 @@ def _delivery_release_archive_markdown(report: dict[str, object]) -> str:
     if not isinstance(files, list):
         files = []
     lines = [
-        "# BioFrame Delivery Release Archive",
+        "# C2G Delivery Release Archive",
         "",
         "## Status",
         "",
@@ -5463,7 +5463,7 @@ def _delivery_release_archive_verification_markdown(report: dict[str, object]) -
     if not isinstance(members, list):
         members = []
     lines = [
-        "# BioFrame Delivery Release Archive Verification",
+        "# C2G Delivery Release Archive Verification",
         "",
         "## Status",
         "",
@@ -5528,7 +5528,7 @@ def _build_delivery_release_manifest(
     if not packages:
         failures.append("no_packages")
     return {
-        "schema_version": "bioframe.delivery_release_manifest.v1",
+        "schema_version": "c2g.delivery_release_manifest.v1",
         "status": "pass" if not failures else "fail",
         "release_id": release_id,
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -5549,7 +5549,7 @@ def _build_delivery_release_manifest_verification(
         manifest = json.loads(manifest_json.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return {
-            "schema_version": "bioframe.delivery_release_manifest_verification.v1",
+            "schema_version": "c2g.delivery_release_manifest_verification.v1",
             "status": "fail",
             "manifest_json": str(manifest_json),
             "failures": [f"manifest_read_error={exc}"],
@@ -5559,7 +5559,7 @@ def _build_delivery_release_manifest_verification(
     if not isinstance(manifest, dict):
         manifest = {}
         failures.append("manifest_not_object")
-    if manifest.get("schema_version") != "bioframe.delivery_release_manifest.v1":
+    if manifest.get("schema_version") != "c2g.delivery_release_manifest.v1":
         failures.append(f"schema_version={manifest.get('schema_version')}")
     package_records = manifest.get("packages", [])
     if not isinstance(package_records, list):
@@ -5599,7 +5599,7 @@ def _build_delivery_release_manifest_verification(
     failures = list(dict.fromkeys(failures))
     warnings = list(dict.fromkeys(warnings))
     return {
-        "schema_version": "bioframe.delivery_release_manifest_verification.v1",
+        "schema_version": "c2g.delivery_release_manifest_verification.v1",
         "status": "pass" if not failures else "fail",
         "manifest_json": str(manifest_json),
         "release_id": manifest.get("release_id") if isinstance(manifest, dict) else None,
@@ -5616,7 +5616,7 @@ def _delivery_release_manifest_markdown(manifest: dict[str, object]) -> str:
     if not isinstance(packages, list):
         packages = []
     lines = [
-        "# BioFrame Delivery Release Manifest",
+        "# C2G Delivery Release Manifest",
         "",
         "## Status",
         "",
@@ -5655,7 +5655,7 @@ def _delivery_release_manifest_verification_markdown(report: dict[str, object]) 
     if not isinstance(checks, list):
         checks = []
     lines = [
-        "# BioFrame Delivery Release Manifest Verification",
+        "# C2G Delivery Release Manifest Verification",
         "",
         "## Status",
         "",
@@ -5803,7 +5803,7 @@ def _build_delivery_package_verification(
     if require_no_warnings and warnings:
         failures.extend(f"warning={warning}" for warning in warnings)
     return {
-        "schema_version": "bioframe.delivery_package_verification.v1",
+        "schema_version": "c2g.delivery_package_verification.v1",
         "status": "pass" if not failures else "fail",
         "path": str(path),
         "package_kind": package_kind,
@@ -5838,13 +5838,13 @@ def _detect_delivery_package_kind(path: Path) -> str:
             return "unsupported_json"
         if isinstance(payload, dict):
             schema = payload.get("schema_version")
-            if schema == "bioframe.delivery_acceptance_spec.v1":
+            if schema == "c2g.delivery_acceptance_spec.v1":
                 return "acceptance_spec"
-            if schema == "bioframe.delivery_evidence.v1":
+            if schema == "c2g.delivery_evidence.v1":
                 return "evidence_json"
-            if schema == "bioframe.delivery_release_manifest.v1":
+            if schema == "c2g.delivery_release_manifest.v1":
                 return "release_manifest"
-            if schema == "bioframe.delivery_release_index.v1":
+            if schema == "c2g.delivery_release_index.v1":
                 return "release_index"
         return "unsupported_json"
     return "unsupported_file"
@@ -5871,7 +5871,7 @@ def _detect_delivery_archive_kind(path: Path) -> str | None:
 def _delivery_package_verification_markdown(report: dict[str, object]) -> str:
     detail_rows = _delivery_package_detail_rows(report)
     lines = [
-        "# BioFrame Delivery Package Verification",
+        "# C2G Delivery Package Verification",
         "",
         "## Status",
         "",
@@ -6000,7 +6000,7 @@ def _build_delivery_release_summary_from_dir(
             semantic_checks = _release_summary_semantic_checks(index_report.get("semantic_checks") or [])
 
     return {
-        "schema_version": "bioframe.delivery_release_summary.v1",
+        "schema_version": "c2g.delivery_release_summary.v1",
         "status": "pass" if package_report.get("status") == "pass" and not failures else "fail",
         "package": str(package),
         "package_kind": package_report.get("package_kind"),
@@ -6043,7 +6043,7 @@ def _minimal_delivery_release_summary(*, package: Path, package_report: dict[str
     archive = _release_summary_package_archive(package_report)
     archive_member_count = _release_summary_archive_member_count(package_report)
     return {
-        "schema_version": "bioframe.delivery_release_summary.v1",
+        "schema_version": "c2g.delivery_release_summary.v1",
         "status": "pass" if package_report.get("status") == "pass" else "fail",
         "package": str(package),
         "package_kind": package_report.get("package_kind"),
@@ -6329,7 +6329,7 @@ def _delivery_release_summary_markdown(report: dict[str, object]) -> str:
     if not isinstance(discovery_reports, list):
         discovery_reports = []
     lines = [
-        "# BioFrame Delivery Release Summary",
+        "# C2G Delivery Release Summary",
         "",
         "## Status",
         "",
@@ -6496,9 +6496,9 @@ def _build_delivery_release_summary_comparison(
     warnings: list[str] = []
     baseline_schema = baseline.get("schema_version")
     current_schema = current.get("schema_version")
-    if baseline_schema != "bioframe.delivery_release_summary.v1":
+    if baseline_schema != "c2g.delivery_release_summary.v1":
         failures.append(f"baseline_schema_version={baseline_schema}")
-    if current_schema != "bioframe.delivery_release_summary.v1":
+    if current_schema != "c2g.delivery_release_summary.v1":
         failures.append(f"current_schema_version={current_schema}")
     baseline_rows = _release_summary_rows_by_dataset(baseline)
     current_rows = _release_summary_rows_by_dataset(current)
@@ -6610,7 +6610,7 @@ def _build_delivery_release_summary_comparison(
         warnings,
     )
     return {
-        "schema_version": "bioframe.delivery_release_summary_comparison.v1",
+        "schema_version": "c2g.delivery_release_summary_comparison.v1",
         "status": "pass" if not failures else "fail",
         "baseline_path": str(baseline_path) if baseline_path is not None else None,
         "current_path": str(current_path) if current_path is not None else None,
@@ -6846,7 +6846,7 @@ def _delivery_release_summary_comparison_markdown(report: dict[str, object]) -> 
     if not isinstance(thresholds, dict):
         thresholds = {}
     lines = [
-        "# BioFrame Delivery Release Summary Comparison",
+        "# C2G Delivery Release Summary Comparison",
         "",
         "## Status",
         "",
@@ -7212,7 +7212,7 @@ def _build_delivery_acceptance_spec(
     if handoff_report is not None:
         artifacts["handoff_report"] = _path_for_spec(handoff_report, base_dir=output_json.parent)
     return {
-        "schema_version": "bioframe.delivery_acceptance_spec.v1",
+        "schema_version": "c2g.delivery_acceptance_spec.v1",
         "release_id": release_id,
         "require_no_warnings": require_no_warnings,
         "artifacts": artifacts,
@@ -7234,7 +7234,7 @@ def _build_delivery_acceptance_spec_audit(spec_json: Path) -> dict[str, object]:
         failures.append(f"spec_read_error={exc}")
     base_dir = spec_json.parent
     artifacts = spec.get("artifacts", {}) if isinstance(spec.get("artifacts"), dict) else {}
-    if spec.get("schema_version") != "bioframe.delivery_acceptance_spec.v1":
+    if spec.get("schema_version") != "c2g.delivery_acceptance_spec.v1":
         failures.append(f"schema_version={spec.get('schema_version')}")
     if not isinstance(spec.get("artifacts"), dict):
         failures.append("artifacts_not_object")
@@ -7317,7 +7317,7 @@ def _build_delivery_acceptance_spec_audit(spec_json: Path) -> dict[str, object]:
         except (OSError, json.JSONDecodeError) as exc:
             failures.append(f"handoff_report_read_error={exc}")
     return {
-        "schema_version": "bioframe.delivery_acceptance_spec_audit.v1",
+        "schema_version": "c2g.delivery_acceptance_spec_audit.v1",
         "status": "pass" if not failures else "fail",
         "spec_json": str(spec_json),
         "base_dir": str(base_dir),
@@ -7339,7 +7339,7 @@ def _delivery_acceptance_spec_audit_markdown(report: dict[str, object]) -> str:
     if not isinstance(checks, list):
         checks = []
     lines = [
-        "# BioFrame Delivery Acceptance Spec Audit",
+        "# C2G Delivery Acceptance Spec Audit",
         "",
         "## Status",
         "",
@@ -7492,7 +7492,7 @@ def _build_delivery_baseline_promotion(
     failures = list(dict.fromkeys(failures))
     warnings = list(dict.fromkeys(warnings))
     report = {
-        "schema_version": "bioframe.delivery_baseline_promotion.v1",
+        "schema_version": "c2g.delivery_baseline_promotion.v1",
         "status": "pass" if not failures else "fail",
         "promoted": promoted,
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -7538,7 +7538,7 @@ def _delivery_baseline_manifest(
     ]
     gate = dashboard.get("gate", {}) if isinstance(dashboard.get("gate"), dict) else {}
     return {
-        "schema_version": "bioframe.delivery_baseline.v1",
+        "schema_version": "c2g.delivery_baseline.v1",
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "release_id": release_id or dashboard.get("release_id") or (acceptance_report or {}).get("release_id"),
         "source_dashboard": str(source_dashboard),
@@ -7559,7 +7559,7 @@ def _delivery_baseline_manifest(
 
 def _delivery_baseline_promotion_markdown(report: dict[str, object]) -> str:
     lines = [
-        "# BioFrame Delivery Baseline Promotion",
+        "# C2G Delivery Baseline Promotion",
         "",
         "## Status",
         "",
@@ -7788,7 +7788,7 @@ def _build_delivery_acceptance_report(
             }
         )
     return {
-        "schema_version": "bioframe.delivery_acceptance.v1",
+        "schema_version": "c2g.delivery_acceptance.v1",
         "status": "pass" if not failures else "fail",
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "failures": failures,
@@ -7810,7 +7810,7 @@ def _delivery_acceptance_markdown(report: dict[str, object]) -> str:
     if not isinstance(checks, list):
         checks = []
     lines = [
-        "# BioFrame Delivery Acceptance",
+        "# C2G Delivery Acceptance",
         "",
         "## Status",
         "",
@@ -7871,7 +7871,7 @@ def _build_delivery_evidence_archive(*, bundle_dir: Path, archive_path: Path) ->
         _write_delivery_evidence_tarball(bundle_dir, archive_path, files)
         archive_record = _evidence_file_record(archive_path, "delivery_evidence_archive")
     return {
-        "schema_version": "bioframe.delivery_evidence_archive.v1",
+        "schema_version": "c2g.delivery_evidence_archive.v1",
         "status": "pass" if not failures else "fail",
         "bundle_dir": str(bundle_dir),
         "archive": archive_record,
@@ -7939,7 +7939,7 @@ def _build_delivery_evidence_archive_verification(
                         if acceptance_verification.get("status") != "pass":
                             failures.append(f"bundle_acceptance_status={acceptance_verification.get('status')}")
     return {
-        "schema_version": "bioframe.delivery_evidence_archive_verification.v1",
+        "schema_version": "c2g.delivery_evidence_archive_verification.v1",
         "status": "pass" if not failures else "fail",
         "archive_path": str(archive_path),
         "archive": archive_record,
@@ -7977,7 +7977,7 @@ def _build_delivery_baseline_archive(*, baseline_dir: Path, archive_path: Path) 
         _write_delivery_baseline_tarball(baseline_dir, archive_path, files)
         archive_record = _evidence_file_record(archive_path, "delivery_baseline_archive")
     return {
-        "schema_version": "bioframe.delivery_baseline_archive.v1",
+        "schema_version": "c2g.delivery_baseline_archive.v1",
         "status": "pass" if not failures else "fail",
         "baseline_dir": str(baseline_dir),
         "archive": archive_record,
@@ -8029,7 +8029,7 @@ def _build_delivery_baseline_archive_verification(
                     if baseline_check.get("status") != "pass":
                         failures.append(f"baseline_status={baseline_check.get('status')}")
     return {
-        "schema_version": "bioframe.delivery_baseline_archive_verification.v1",
+        "schema_version": "c2g.delivery_baseline_archive_verification.v1",
         "status": "pass" if not failures else "fail",
         "archive_path": str(archive_path),
         "archive": archive_record,
@@ -8118,7 +8118,7 @@ def _delivery_evidence_archive_markdown(report: dict[str, object]) -> str:
     if not isinstance(files, list):
         files = []
     lines = [
-        "# BioFrame Delivery Evidence Archive",
+        "# C2G Delivery Evidence Archive",
         "",
         "## Status",
         "",
@@ -8164,7 +8164,7 @@ def _delivery_evidence_archive_verification_markdown(report: dict[str, object]) 
     if not isinstance(members, list):
         members = []
     lines = [
-        "# BioFrame Delivery Evidence Archive Verification",
+        "# C2G Delivery Evidence Archive Verification",
         "",
         "## Status",
         "",
@@ -8210,7 +8210,7 @@ def _delivery_baseline_archive_markdown(report: dict[str, object]) -> str:
     if not isinstance(files, list):
         files = []
     lines = [
-        "# BioFrame Delivery Baseline Archive",
+        "# C2G Delivery Baseline Archive",
         "",
         "## Status",
         "",
@@ -8256,7 +8256,7 @@ def _delivery_baseline_archive_verification_markdown(report: dict[str, object]) 
     if not isinstance(members, list):
         members = []
     lines = [
-        "# BioFrame Delivery Baseline Archive Verification",
+        "# C2G Delivery Baseline Archive Verification",
         "",
         "## Status",
         "",
@@ -8331,7 +8331,7 @@ def _build_delivery_evidence_verification(
             if bundle_acceptance.get("status") != "pass":
                 failures.append(f"bundle_acceptance_status={bundle_acceptance.get('status')}")
     return {
-        "schema_version": "bioframe.delivery_evidence_verification.v1",
+        "schema_version": "c2g.delivery_evidence_verification.v1",
         "status": "pass" if not failures else "fail",
         "evidence_json": str(evidence_json),
         "bundle_dir": str(resolved_bundle_dir) if resolved_bundle_dir is not None else None,
@@ -8399,7 +8399,7 @@ def _delivery_evidence_verification_markdown(report: dict[str, object]) -> str:
     if not isinstance(checks, list):
         checks = []
     lines = [
-        "# BioFrame Delivery Evidence Verification",
+        "# C2G Delivery Evidence Verification",
         "",
         "## Status",
         "",
@@ -8526,7 +8526,7 @@ def _build_delivery_evidence_index(
     if drift_report_path is not None:
         artifacts.append(_evidence_file_record(drift_report_path, "delivery_drift"))
     return {
-        "schema_version": "bioframe.delivery_evidence.v1",
+        "schema_version": "c2g.delivery_evidence.v1",
         "release_id": release_id,
         "created_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "pass" if not failures else "fail",
@@ -8661,7 +8661,7 @@ def _delivery_evidence_markdown(evidence: dict[str, object]) -> str:
     if not isinstance(bundle_artifacts, list):
         bundle_artifacts = []
     lines = [
-        "# BioFrame Delivery Evidence Index",
+        "# C2G Delivery Evidence Index",
         "",
         "## Status",
         "",
@@ -8860,7 +8860,7 @@ def _build_delivery_drift_report(
             failures.append(comparison["reason"])
         comparisons.append(dataset)
     return {
-        "schema_version": "bioframe.delivery_drift.v1",
+        "schema_version": "c2g.delivery_drift.v1",
         "status": "pass" if not failures else "fail",
         "baseline_path": str(baseline_path) if baseline_path is not None else None,
         "current_path": str(current_path) if current_path is not None else None,
@@ -8976,7 +8976,7 @@ def _delivery_drift_markdown(report: dict[str, object]) -> str:
                 continue
             rows.append((dataset.get("dataset_id"), comparison))
     lines = [
-        "# BioFrame Delivery Drift Audit",
+        "# C2G Delivery Drift Audit",
         "",
         "## Status",
         "",
@@ -9063,7 +9063,7 @@ def _build_delivery_dashboard(summary_paths: list[Path]) -> dict[str, object]:
     warning_count = sum(1 for row in rows if row.get("skipped_gates") or row.get("training_risk_flags"))
     failure_count = sum(1 for row in rows if row.get("failed_gates") or row.get("status") not in ("ok", None))
     return {
-        "schema_version": "bioframe.delivery_dashboard.v1",
+        "schema_version": "c2g.delivery_dashboard.v1",
         "dataset_count": len(rows),
         "ready_count": ready_count,
         "warning_count": warning_count,
@@ -9223,7 +9223,7 @@ def _delivery_dashboard_markdown(dashboard: dict[str, object]) -> str:
     if not isinstance(gate, dict):
         gate = {}
     lines = [
-        "# BioFrame Delivery Dashboard",
+        "# C2G Delivery Dashboard",
         "",
         "## Status",
         "",
@@ -9424,7 +9424,7 @@ def _delivery_summary_markdown(summary: dict[str, object]) -> str:
     else:
         package_text = None
     lines = [
-        "# BioFrame Delivery Summary",
+        "# C2G Delivery Summary",
         "",
         "## Status",
         "",

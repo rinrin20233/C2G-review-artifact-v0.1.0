@@ -164,8 +164,8 @@ def render_config(
 
 def validate_strategy(strategy: dict[str, Any]) -> None:
     errors: list[str] = []
-    if strategy.get("schema_version") != "bioframe.public_collection_source_strategy.v1":
-        errors.append("schema_version must be bioframe.public_collection_source_strategy.v1")
+    if strategy.get("schema_version") != "c2g.public_collection_source_strategy.v1":
+        errors.append("schema_version must be c2g.public_collection_source_strategy.v1")
     source_policy = strategy.get("source_policy")
     if not isinstance(source_policy, dict):
         errors.append("source_policy must be an object")

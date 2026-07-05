@@ -75,7 +75,7 @@ def environment() -> dict[str, Any]:
         "filesystem": {
             "/path/to/local/user": df("/path/to/local/user"),
             "/private/tmp": df("/private/tmp"),
-            "/Volumes/bioframe_scratch": df("/Volumes/bioframe_scratch"),
+            "/Volumes/c2g_scratch": df("/Volumes/c2g_scratch"),
             "/Volumes/little bean": df("/Volumes/little bean"),
         },
         "package_versions": package_versions(),
@@ -145,7 +145,7 @@ def representative_workloads(args: argparse.Namespace) -> dict[str, Any]:
     training = load_json(args.training_benchmark_json)
     workloads: dict[str, Any] = {}
 
-    for method in ["bioframe", "anndata_backed", "plain_stack", "tiledbsoma"]:
+    for method in ["c2g", "anndata_backed", "plain_stack", "tiledbsoma"]:
         method_workloads = e3.get("methods", {}).get(method, {}).get("workloads", {})
         for name in ["open_dataset", "metadata_filter_8192", "feature_slice_512"]:
             if name in method_workloads:

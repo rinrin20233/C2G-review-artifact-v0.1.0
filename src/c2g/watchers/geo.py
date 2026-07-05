@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bioframe.datasetops import build_layered_catalog, validate_layered_catalog_file
+from c2g.datasetops import build_layered_catalog, validate_layered_catalog_file
 
 
 GEO_URL = "https://www.ncbi.nlm.nih.gov/geo/"
@@ -565,7 +565,7 @@ def _write_table(path: Path, rows: list[dict[str, Any]], fieldnames: list[str]) 
 
 
 def _fetch_text(url: str) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": "bioframe-datasetops/0.1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "c2g-datasetops/0.1"})
     with urllib.request.urlopen(request, timeout=60) as response:
         payload = response.read()
         encoding = str(response.headers.get("Content-Encoding") or "").lower()

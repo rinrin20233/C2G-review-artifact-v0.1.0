@@ -2,7 +2,7 @@
 
 This module defines dependency-light contracts for lossless import planning. Real
 format readers such as h5ad, SpatialData, and Seurat should lower their source
-objects into these structures before writing BioFrame manifests and layouts.
+objects into these structures before writing C2G manifests and layouts.
 """
 
 from __future__ import annotations
@@ -21,12 +21,12 @@ LOSS_POLICIES = {
 
 @dataclass(frozen=True)
 class SourceMapEntry:
-    """Mapping from a source-format path to a BioFrame object."""
+    """Mapping from a source-format path to a C2G object."""
 
     source_format: str
     source_path: str
-    bioframe_object_type: str
-    bioframe_object_id: str
+    c2g_object_type: str
+    c2g_object_id: str
     transform_applied: str
     roundtrip_policy: str
     loss_policy: str
@@ -39,7 +39,7 @@ class SourceMapEntry:
 
 @dataclass(frozen=True)
 class ForeignPayload:
-    """A preserved source object BioFrame cannot yet semantically promote."""
+    """A preserved source object C2G cannot yet semantically promote."""
 
     payload_id: str
     source_format: str
@@ -85,7 +85,7 @@ def manifest_from_interop_plan(
     dataset_version: str,
     created_at: str,
 ) -> dict[str, Any]:
-    """Build a minimal BioFrame manifest from a non-blocked interop plan."""
+    """Build a minimal C2G manifest from a non-blocked interop plan."""
 
     if plan.is_blocked:
         raise ValueError("cannot build a manifest from a blocked interop plan")
@@ -93,7 +93,7 @@ def manifest_from_interop_plan(
     patch = plan.manifest_patch
     logical_schema = patch.get("logical_schema", {})
     return {
-        "bioframe_version": "0.1.0",
+        "c2g_version": "0.1.0",
         "dataset_id": dataset_id,
         "dataset_version": dataset_version,
         "created_at": created_at,

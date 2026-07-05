@@ -1,11 +1,11 @@
 import unittest
 
-from bioframe.manifest import validate_manifest
+from c2g.manifest import validate_manifest
 
 
 def minimal_manifest():
     return {
-        "bioframe_version": "0.1.0",
+        "c2g_version": "0.1.0",
         "dataset_id": "ds",
         "dataset_version": "0.0.1",
         "created_at": "2026-06-16T00:00:00Z",

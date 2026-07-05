@@ -126,7 +126,7 @@ def build_release_history(
 
     timeline = sorted(records.values(), key=lambda item: str(item.get("release_version") or ""))
     return {
-        "schema_version": "bioframe.public_collection_release_history.v1",
+        "schema_version": "c2g.public_collection_release_history.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "release_count": len(timeline),

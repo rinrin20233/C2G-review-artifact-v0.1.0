@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Prepare a bounded BioFrame Atlas Foundry monthly config."""
+"""Prepare a bounded C2G Atlas Foundry monthly config."""
 
 from __future__ import annotations
 
@@ -182,8 +182,8 @@ def _zenodo_job(run_dir: Path, job_id: str, query: str, size: int) -> dict[str, 
 
 def _source_strategy() -> dict[str, Any]:
     return {
-        "schema_version": "bioframe.public_collection_source_strategy.v1",
-        "name": "BioFrame Atlas Foundry bounded monthly source strategy",
+        "schema_version": "c2g.public_collection_source_strategy.v1",
+        "name": "C2G Atlas Foundry bounded monthly source strategy",
         "description": "Bounded real multi-source monthly release evaluation.",
         "source_policy": {
             "include_domains": ["single_cell_omics", "spatial_omics"],
@@ -275,15 +275,15 @@ def _write_curated_manifest(path: Path, *, scanpy_h5ad: Path, synthetic_spatial:
             "notes": "BAF bounded curated materialized single-cell seed.",
         },
         {
-            "collection_id": "bioframe_synthetic_spatial",
-            "collection_title": "BioFrame synthetic spatial fixtures",
-            "provider": "BioFrame Project",
-            "landing_page": "https://github.com/bioframe-project/bioframe",
-            "download_page": "https://github.com/bioframe-project/bioframe",
-            "dataset_id": "bioframe_synthetic_spatial_seed",
-            "title": "BioFrame synthetic spatial h5ad seed",
+            "collection_id": "c2g_synthetic_spatial",
+            "collection_title": "C2G synthetic spatial fixtures",
+            "provider": "C2G Project",
+            "landing_page": "https://github.com/c2g-project/c2g",
+            "download_page": "https://github.com/c2g-project/c2g",
+            "dataset_id": "c2g_synthetic_spatial_seed",
+            "title": "C2G synthetic spatial h5ad seed",
             "omics_domain": "spatial_omics",
-            "sample_id": "bioframe_synthetic_spatial_sample",
+            "sample_id": "c2g_synthetic_spatial_sample",
             "organism": "synthetic construct",
             "tissue": "synthetic tissue grid",
             "disease": "",
@@ -293,14 +293,14 @@ def _write_curated_manifest(path: Path, *, scanpy_h5ad: Path, synthetic_spatial:
             "modalities": "transcriptomics;spatial_coordinates",
             "cell_count": "",
             "feature_count": "",
-            "citation": "BioFrame synthetic spatial fixture generated for release pipeline validation.",
+            "citation": "C2G synthetic spatial fixture generated for release pipeline validation.",
             "publication_doi": "",
-            "asset_id": "bioframe_synthetic_spatial_seed_h5ad",
+            "asset_id": "c2g_synthetic_spatial_seed_h5ad",
             "asset_type": "h5ad",
             "asset_format": "h5ad",
             "local_path": str(synthetic_spatial),
-            "asset_source_url": "https://github.com/bioframe-project/bioframe",
-            "source_download_page": "https://github.com/bioframe-project/bioframe",
+            "asset_source_url": "https://github.com/c2g-project/c2g",
+            "source_download_page": "https://github.com/c2g-project/c2g",
             "checksum": _sha256(synthetic_spatial),
             "checksum_algorithm": "sha256",
             "bytes": str(synthetic_spatial.stat().st_size),
@@ -359,10 +359,10 @@ def _find_scanpy_h5ad() -> Path:
 
 def _find_synthetic_spatial_h5ad() -> Path:
     candidates = [
-        Path("public_collection_releases/2026.06-seed-public/run/bioframe_synthetic_spatial_seed.h5ad"),
-        Path("public_collection_releases/2026.06-seed-public/datasetops/raw/bioframe_synthetic_spatial_seed/source/bioframe_synthetic_spatial_seed.h5ad"),
+        Path("public_collection_releases/2026.06-seed-public/run/c2g_synthetic_spatial_seed.h5ad"),
+        Path("public_collection_releases/2026.06-seed-public/datasetops/raw/c2g_synthetic_spatial_seed/source/c2g_synthetic_spatial_seed.h5ad"),
     ]
-    return _first_existing(candidates, "BioFrame synthetic spatial h5ad")
+    return _first_existing(candidates, "C2G synthetic spatial h5ad")
 
 
 def _first_existing(candidates: list[Path], label: str) -> Path:

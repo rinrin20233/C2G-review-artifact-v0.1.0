@@ -10,7 +10,7 @@ if [[ -z "$PYTHON_BIN" ]]; then
   fi
 fi
 
-ROOT="${1:-/tmp/bioframe_public_collection_smoke}"
+ROOT="${1:-/tmp/c2g_public_collection_smoke}"
 MONTH="${2:-2026-06}"
 VERSION="${3:-2026.06-public-smoke}"
 MAX_DOWNLOAD_BYTES="${MAX_DOWNLOAD_BYTES:-10000000}"
@@ -58,13 +58,13 @@ BYTES="$(wc -c < "$SCANPY_PBMC68K_H5AD" | tr -d ' ')"
 
 cat > "$ROOT/run/curated_public_assets.raw.tsv" <<TSV
 collection_id	collection_title	provider	landing_page	download_page	dataset_id	title	omics_domain	sample_id	organism	tissue	disease	sample_type	platform	assay	modalities	cell_count	feature_count	citation	publication_doi	asset_id	asset_type	asset_format	local_path	asset_source_url	source_download_page	checksum	checksum_algorithm	bytes	license	redistributable	license_url	terms_url	is_primary	notes
-scanpy_examples	Scanpy packaged example datasets	scverse Scanpy	https://scanpy.readthedocs.io/	https://github.com/scverse/scanpy	scanpy_10x_pbmc68k_reduced	Scanpy bundled 10x PBMC68k reduced h5ad	single_cell_omics	scanpy_pbmc68k_donor_a	human	peripheral blood	normal	single cells	10x Genomics	single_cell_rna_seq	transcriptomics	700	765	10x PBMC68k reduced example distributed with Scanpy; original PBMC 68k dataset from 10x Genomics.	10.1186/s13059-017-1382-0	scanpy_10x_pbmc68k_reduced_h5ad	h5ad	h5ad	$SCANPY_PBMC68K_H5AD	$SCANPY_SOURCE_URL	https://github.com/scverse/scanpy/tree/main/src/scanpy/datasets	$SHA256	sha256	$BYTES	BSD-3-Clause	true	https://github.com/scverse/scanpy/blob/main/LICENSE	https://github.com/scverse/scanpy	true	Small real h5ad seed for exercising BioFrame materialized public collection release.
+scanpy_examples	Scanpy packaged example datasets	scverse Scanpy	https://scanpy.readthedocs.io/	https://github.com/scverse/scanpy	scanpy_10x_pbmc68k_reduced	Scanpy bundled 10x PBMC68k reduced h5ad	single_cell_omics	scanpy_pbmc68k_donor_a	human	peripheral blood	normal	single cells	10x Genomics	single_cell_rna_seq	transcriptomics	700	765	10x PBMC68k reduced example distributed with Scanpy; original PBMC 68k dataset from 10x Genomics.	10.1186/s13059-017-1382-0	scanpy_10x_pbmc68k_reduced_h5ad	h5ad	h5ad	$SCANPY_PBMC68K_H5AD	$SCANPY_SOURCE_URL	https://github.com/scverse/scanpy/tree/main/src/scanpy/datasets	$SHA256	sha256	$BYTES	BSD-3-Clause	true	https://github.com/scverse/scanpy/blob/main/LICENSE	https://github.com/scverse/scanpy	true	Small real h5ad seed for exercising C2G materialized public collection release.
 TSV
 
 cat > "$ROOT/run/source_strategy.json" <<JSON
 {
-  "schema_version": "bioframe.public_collection_source_strategy.v1",
-  "name": "BioFrame public collection smoke source strategy",
+  "schema_version": "c2g.public_collection_source_strategy.v1",
+  "name": "C2G public collection smoke source strategy",
   "description": "Bounded smoke strategy with one legal local h5ad materialization candidate and live CELLxGENE recipe records.",
   "source_policy": {
     "include_domains": ["single_cell_omics"],
@@ -122,8 +122,8 @@ cat > "$ROOT/config.json" <<JSON
 JSON
 
 "$PYTHON_BIN" -m compileall -q src scripts
-PYTHONPATH=src "$PYTHON_BIN" -m bioframe.cli datasets-run-curated-assets-config "$ROOT/config.json"
-PYTHONPATH=src "$PYTHON_BIN" -m bioframe.cli datasets-verify-release-bundle "$ROOT/datasetops" --version "$VERSION"
+PYTHONPATH=src "$PYTHON_BIN" -m c2g.cli datasets-run-curated-assets-config "$ROOT/config.json"
+PYTHONPATH=src "$PYTHON_BIN" -m c2g.cli datasets-verify-release-bundle "$ROOT/datasetops" --version "$VERSION"
 "$PYTHON_BIN" scripts/write_public_collection_review_packet.py "$ROOT" --month "$MONTH" --version "$VERSION"
 "$PYTHON_BIN" scripts/audit_public_collection_lifecycle.py \
   "$ROOT/datasetops/releases/$VERSION" \

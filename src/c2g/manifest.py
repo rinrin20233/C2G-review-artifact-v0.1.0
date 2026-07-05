@@ -1,4 +1,4 @@
-"""Minimal manifest validation for the BioFrame prototype."""
+"""Minimal manifest validation for the C2G prototype."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 
 
 REQUIRED_TOP_LEVEL_KEYS = {
-    "bioframe_version",
+    "c2g_version",
     "dataset_id",
     "dataset_version",
     "created_at",
@@ -38,8 +38,8 @@ REQUIRED_LAYOUT_KEYS = {
 REQUIRED_SOURCE_MAP_KEYS = {
     "source_format",
     "source_path",
-    "bioframe_object_type",
-    "bioframe_object_id",
+    "c2g_object_type",
+    "c2g_object_id",
     "transform_applied",
     "roundtrip_policy",
     "loss_policy",
@@ -48,7 +48,7 @@ REQUIRED_SOURCE_MAP_KEYS = {
 
 @dataclass(frozen=True)
 class Manifest:
-    """A parsed BioFrame manifest."""
+    """A parsed C2G manifest."""
 
     data: dict[str, Any]
 

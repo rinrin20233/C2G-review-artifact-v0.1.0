@@ -1,4 +1,4 @@
-"""DatasetOps pipeline for curated BioFrame collections."""
+"""DatasetOps pipeline for curated C2G collections."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from bioframe.manifest import validate_manifest
-from bioframe.materialize import materialize_h5ad_analysis
+from c2g.manifest import validate_manifest
+from c2g.materialize import materialize_h5ad_analysis
 
 
 DATASETOPS_VERSION = "0.1"
@@ -616,7 +616,7 @@ def build_release_candidate(root: Path, *, month: str, version: str | None = Non
             gate_status = "review_required"
     layered_catalog = _read_json(layered_catalog_path)
     collection = {
-        "collection_id": "bioframe-public-collection",
+        "collection_id": "c2g-public-collection",
         "collection_version": candidate_version,
         "month": month,
         "created_at": _utc_now(),
@@ -1389,7 +1389,7 @@ def ingest_month(root: Path, *, month: str, max_download_bytes: int | None = Non
 
 
 def convert_month(root: Path, *, month: str) -> DatasetOpsResult:
-    """Convert materializable datasets into canonical BioFrame layouts."""
+    """Convert materializable datasets into canonical C2G layouts."""
 
     _assert_month(month)
     registry = _load_registry(root)
@@ -1506,7 +1506,7 @@ def release_month(root: Path, *, month: str, version: str | None = None) -> Data
         datasets.append(dataset_entry)
 
     collection = {
-        "collection_id": "bioframe-open-collection",
+        "collection_id": "c2g-open-collection",
         "collection_version": release_version,
         "month": month,
         "created_at": _utc_now(),
@@ -2494,7 +2494,7 @@ def _release_reproducibility_recipe(root: Path, release_dir: Path, collection: d
         "redistribution_evidence.jsonl",
     ]
     return {
-        "schema_version": "bioframe.public_collection_reproducibility_recipe.v1",
+        "schema_version": "c2g.public_collection_reproducibility_recipe.v1",
         "created_at": _utc_now(),
         "datasetops_version": DATASETOPS_VERSION,
         "release_version": version,
@@ -2554,15 +2554,15 @@ def _release_reproducibility_recipe(root: Path, release_dir: Path, collection: d
         },
         "rerun_commands": [
             (
-                "PYTHONPATH=src python -m bioframe.cli datasets-run-curated-assets-config "
+                "PYTHONPATH=src python -m c2g.cli datasets-run-curated-assets-config "
                 "<monthly_config.json>"
             ),
             (
-                "PYTHONPATH=src python -m bioframe.cli datasets-verify-release-bundle "
+                "PYTHONPATH=src python -m c2g.cli datasets-verify-release-bundle "
                 f"<datasetops_root> --version {version}"
             ),
             (
-                "PYTHONPATH=src python -m bioframe.cli datasets-audit-release "
+                "PYTHONPATH=src python -m c2g.cli datasets-audit-release "
                 f"<datasetops_root> --version {version} --min-materialized 1 --require-recipe"
             ),
         ],
@@ -2635,7 +2635,7 @@ def _release_candidate_notes(collection: dict[str, Any]) -> str:
     gate = collection.get("gate", {})
     summary = collection.get("summary", {})
     lines = [
-        f"# BioFrame Release Candidate {collection.get('collection_version')}",
+        f"# C2G Release Candidate {collection.get('collection_version')}",
         "",
         f"- Month: `{collection.get('month')}`",
         f"- Candidate status: `{collection.get('candidate_status')}`",
@@ -3169,7 +3169,7 @@ def _qc_summary(manifest: dict[str, Any], record: dict[str, Any]) -> dict[str, A
     coordinate_view_source_map_count = sum(
         1
         for source_map in manifest.get("source_maps", [])
-        if isinstance(source_map, dict) and source_map.get("bioframe_object_type") == "coordinate_view"
+        if isinstance(source_map, dict) and source_map.get("c2g_object_type") == "coordinate_view"
     )
     return {
         "dataset_id": record["dataset_id"],
@@ -3353,7 +3353,7 @@ def _dataset_omics_domain(dataset: dict[str, Any]) -> str:
 
 def _release_changelog(collection: dict[str, Any]) -> str:
     lines = [
-        f"# BioFrame Collection {collection['collection_version']}",
+        f"# C2G Collection {collection['collection_version']}",
         "",
         f"- Month: `{collection['month']}`",
         f"- Dataset count: `{collection['summary']['dataset_count']}`",
@@ -3406,7 +3406,7 @@ def _release_readme(collection: dict[str, Any]) -> str:
     recipe_only = [dataset for dataset in datasets if dataset.get("release_policy") == "recipe_only"]
     spatial_materialized = [dataset for dataset in materialized if _dataset_has_spatial_materialization(dataset)]
     lines = [
-        f"# BioFrame Public Collection {version}",
+        f"# C2G Public Collection {version}",
         "",
         "This release contains curated single-cell and spatial omics dataset records prepared by DatasetOps.",
         "",
@@ -3443,7 +3443,7 @@ def _release_readme(collection: dict[str, Any]) -> str:
         "- `license_report.md`: license, redistribution, and evidence summary.",
         "- `changelog.md`: changes relative to the previous release.",
         "- `cards/`: per-dataset human-readable dataset cards.",
-        "- `data/`: release-local canonical BioFrame data for materialized datasets.",
+        "- `data/`: release-local canonical C2G data for materialized datasets.",
         "",
         "## Dataset Highlights",
         "",
@@ -3474,7 +3474,7 @@ def _release_readme(collection: dict[str, Any]) -> str:
             "## License And Citation",
             "",
             "Dataset-level license and evidence are recorded in `collection.json` and summarized in `license_report.md`. "
-            "Cite the original data sources listed for each dataset, and cite BioFrame/DatasetOps when referencing this collection.",
+            "Cite the original data sources listed for each dataset, and cite C2G/DatasetOps when referencing this collection.",
             "",
         ]
     )
@@ -3489,16 +3489,16 @@ def _release_citation_cff(collection: dict[str, Any]) -> str:
     datasets = collection.get("datasets", [])
     materialized_count = sum(1 for dataset in datasets if dataset.get("release_policy") == "materialize")
     recipe_only_count = sum(1 for dataset in datasets if dataset.get("release_policy") == "recipe_only")
-    title = f"BioFrame Public Collection {version}"
+    title = f"C2G Public Collection {version}"
     abstract = (
-        "A curated BioFrame public collection release for single-cell and spatial omics datasets, "
+        "A curated C2G public collection release for single-cell and spatial omics datasets, "
         f"including {summary.get('dataset_count', len(datasets))} dataset records, "
         f"{materialized_count} materialized datasets, and "
         f"{recipe_only_count} recipe-only datasets."
     )
     lines = [
         "cff-version: 1.2.0",
-        'message: "If you use this BioFrame public collection release, please cite the original dataset sources and this release."',
+        'message: "If you use this C2G public collection release, please cite the original dataset sources and this release."',
         "type: dataset",
         f'title: "{_cff_escape(title)}"',
         f'version: "{_cff_escape(version)}"',
@@ -3508,12 +3508,12 @@ def _release_citation_cff(collection: dict[str, Any]) -> str:
     lines.extend(
         [
             "authors:",
-            "  - name: BioFrame DatasetOps Curators",
+            "  - name: C2G DatasetOps Curators",
             f'abstract: "{_cff_escape(abstract)}"',
             "keywords:",
             "  - single-cell omics",
             "  - spatial omics",
-            "  - BioFrame",
+            "  - C2G",
             "  - DatasetOps",
             "references:",
         ]

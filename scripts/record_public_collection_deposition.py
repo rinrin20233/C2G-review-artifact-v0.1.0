@@ -82,7 +82,7 @@ def build_publication_record(
 
     normalized_doi = _normalize_doi(doi) if doi else None
     return {
-        "schema_version": "bioframe.public_collection_publication_record.v1",
+        "schema_version": "c2g.public_collection_publication_record.v1",
         "status": "published",
         "created_at": _utc_now(),
         "published_at": published_at or _utc_now(),
@@ -135,7 +135,7 @@ def update_publication_index(index_path: Path, record: dict[str, Any]) -> dict[s
     records.sort(key=lambda item: (str(item.get("published_at") or ""), str(item.get("release_version") or "")))
     latest = records[-1] if records else None
     return {
-        "schema_version": "bioframe.public_collection_publication_index.v1",
+        "schema_version": "c2g.public_collection_publication_index.v1",
         "status": "ok",
         "updated_at": _utc_now(),
         "latest_release_version": latest.get("release_version") if latest else None,

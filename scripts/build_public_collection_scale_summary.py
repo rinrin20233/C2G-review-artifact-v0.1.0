@@ -93,7 +93,7 @@ def build_scale_summary(
     )
     status = "failed" if errors else ("ok" if scale_class == "large_scale" else "small_seed")
     return {
-        "schema_version": "bioframe.public_collection_scale_summary.v1",
+        "schema_version": "c2g.public_collection_scale_summary.v1",
         "status": status,
         "created_at": _utc_now(),
         "release_version": release_summary.get("collection_version") or release_dir.name,

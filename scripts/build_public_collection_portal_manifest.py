@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build a website/API manifest for BioFrame public collection releases."""
+"""Build a website/API manifest for C2G public collection releases."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--registry", type=Path)
     parser.add_argument("--dashboard", type=Path)
     parser.add_argument("--release-delta", action="append", type=Path, default=[])
-    parser.add_argument("--title", default="BioFrame Public Collection")
+    parser.add_argument("--title", default="C2G Public Collection")
     parser.add_argument("--output-json", type=Path, required=True)
     parser.add_argument("--output-md", type=Path)
     args = parser.parse_args()
@@ -51,7 +51,7 @@ def build_portal_manifest(
     registry_path: Path | None = None,
     dashboard_path: Path | None = None,
     release_delta_paths: list[Path] | None = None,
-    title: str = "BioFrame Public Collection",
+    title: str = "C2G Public Collection",
 ) -> dict[str, Any]:
     release_delta_paths = release_delta_paths or []
     if registry_path is None and dashboard_path is None and not release_delta_paths:
@@ -66,7 +66,7 @@ def build_portal_manifest(
     latest_candidate = candidates[-1]["version"] if candidates else None
 
     return {
-        "schema_version": "bioframe.public_collection_portal_manifest.v1",
+        "schema_version": "c2g.public_collection_portal_manifest.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "title": title,
@@ -90,7 +90,7 @@ def build_portal_manifest(
 def render_markdown(manifest: dict[str, Any]) -> str:
     summary = manifest.get("summary", {})
     lines = [
-        f"# {manifest.get('title') or 'BioFrame Public Collection'}",
+        f"# {manifest.get('title') or 'C2G Public Collection'}",
         "",
         f"- Status: `{manifest.get('status')}`",
         f"- Latest published release: `{manifest.get('latest_published_release') or 'none'}`",

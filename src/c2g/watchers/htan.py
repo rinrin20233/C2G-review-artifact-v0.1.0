@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bioframe.datasetops import (
+from c2g.datasetops import (
     DatasetOpsResult,
     build_layered_catalog,
     validate_layered_catalog_file,
@@ -226,7 +226,7 @@ def discover_htan_metadata_exports(metadata_dirs: list[Path]) -> dict[str, Any]:
 
 def _metadata_discovery_report(discovered: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema_version": "bioframe.htan_metadata_discovery.v1",
+        "schema_version": "c2g.htan_metadata_discovery.v1",
         "metadata_dirs": [str(path) for path in discovered.get("metadata_dirs", [])],
         "biospecimens": str(discovered["biospecimens"]) if discovered.get("biospecimens") else None,
         "component_index": str(discovered["component_index"]) if discovered.get("component_index") else None,

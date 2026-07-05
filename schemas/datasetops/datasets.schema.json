@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bioframe.dev/schemas/datasetops/datasets.schema.json",
-  "title": "BioFrame DatasetOps Dataset v0",
+  "$id": "https://c2g.dev/schemas/datasetops/datasets.schema.json",
+  "title": "C2G DatasetOps Dataset v0",
   "type": "object",
   "required": ["dataset_id", "collection_id", "title", "omics_domain", "assay", "modalities"],
   "properties": {

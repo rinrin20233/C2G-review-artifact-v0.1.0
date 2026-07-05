@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 PYTHON_BIN="${PYTHON_BIN:-.venv/bin/python}"
-RUN_ROOT="${RUN_ROOT:-/private/tmp/bioframe_cellxgene_1m_delivery}"
+RUN_ROOT="${RUN_ROOT:-/private/tmp/c2g_cellxgene_1m_delivery}"
 DISCOVERY_ROOTS="${DISCOVERY_ROOTS:-/path/to/local/user/Downloads /private/tmp}"
 MIN_FREE_BYTES="${MIN_FREE_BYTES:-150000000000}"
 TARGET_OBS="${TARGET_OBS:-1000000}"
@@ -16,7 +16,7 @@ REQUIRE_CANDIDATE="${REQUIRE_CANDIDATE:-0}"
 WATCH_INTERVAL_SECONDS="${WATCH_INTERVAL_SECONDS:-0}"
 MAX_ATTEMPTS="${MAX_ATTEMPTS:-1}"
 RUN_LABEL="${RUN_LABEL:-cellxgene_${TARGET_OBS}}"
-OUTPUT_DIR="${OUTPUT_DIR:-$RUN_ROOT/${RUN_LABEL}.bioframe}"
+OUTPUT_DIR="${OUTPUT_DIR:-$RUN_ROOT/${RUN_LABEL}.c2g}"
 DATASET_ID="${DATASET_ID:-$RUN_LABEL}"
 DELIVERY_PROFILE="${DELIVERY_PROFILE:-full}"
 ONLINE_FILTER_COLUMN="${ONLINE_FILTER_COLUMN:-donor_id}"
@@ -54,7 +54,7 @@ run_once() {
     attempt_discovery_stdout="$RUN_ROOT/${RUN_LABEL}_discovery_attempt_${attempt}.stdout.json"
   fi
 
-  PYTHONPATH=src "$PYTHON_BIN" -m bioframe.cli discover-h5ad \
+  PYTHONPATH=src "$PYTHON_BIN" -m c2g.cli discover-h5ad \
     "${ROOT_ARGS[@]}" \
     --target-obs "$TARGET_OBS" \
     --target-tolerance "$TARGET_TOLERANCE" \
@@ -100,7 +100,7 @@ print(json.dumps(waiting, indent=2, sort_keys=True))
   if [[ "$SKIP_TRAINING_BENCHMARK" == "1" ]]; then
     training_args+=(--skip-training-benchmark)
   fi
-  PYTHONPATH=src "$PYTHON_BIN" -m bioframe.cli deliver-h5ad \
+  PYTHONPATH=src "$PYTHON_BIN" -m c2g.cli deliver-h5ad \
     "${ROOT_ARGS[@]}" \
     "$OUTPUT_DIR" \
     --target-obs "$TARGET_OBS" \

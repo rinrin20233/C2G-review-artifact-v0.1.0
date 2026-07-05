@@ -179,7 +179,7 @@ def build_data_body_manifest(release_dir: Path, *, min_materialized: int = 1) ->
         ),
     }
     return {
-        "schema_version": "bioframe.public_collection_data_body_manifest.v1",
+        "schema_version": "c2g.public_collection_data_body_manifest.v1",
         "status": "ok" if not errors else "failed",
         "created_at": _utc_now(),
         "release_dir": str(release_dir),

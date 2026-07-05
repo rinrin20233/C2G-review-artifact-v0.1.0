@@ -24,7 +24,7 @@ def main() -> None:
     parser.add_argument("--public-archive-verification", type=Path)
     parser.add_argument("--release-delta", action="append", type=Path, default=[])
     parser.add_argument("--handoff-archive", type=Path)
-    parser.add_argument("--title", default="BioFrame Public Collection")
+    parser.add_argument("--title", default="C2G Public Collection")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
@@ -62,7 +62,7 @@ def complete_publication(
     public_archive_verification: Path | None = None,
     release_deltas: list[Path] | None = None,
     handoff_archive: Path | None = None,
-    title: str = "BioFrame Public Collection",
+    title: str = "C2G Public Collection",
 ) -> dict[str, Any]:
     release_dir = release_dir.resolve()
     archive_dir = archive_dir.resolve()
@@ -125,7 +125,7 @@ def complete_publication(
         and finalize.get("status") == "published"
     ) else "failed"
     return {
-        "schema_version": "bioframe.public_collection_publication_complete_report.v1",
+        "schema_version": "c2g.public_collection_publication_complete_report.v1",
         "status": status,
         "created_at": _utc_now(),
         "release_version": release_version,

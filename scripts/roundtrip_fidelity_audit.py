@@ -11,8 +11,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from bioframe.export_h5ad import export_h5ad_analysis
-from bioframe.materialize import materialize_h5ad_analysis
+from c2g.export_h5ad import export_h5ad_analysis
+from c2g.materialize import materialize_h5ad_analysis
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--reuse-existing",
         action="store_true",
-        help="Reuse work_dir/dataset.bioframe/manifest.json and work_dir/roundtrip_export.h5ad if present.",
+        help="Reuse work_dir/dataset.c2g/manifest.json and work_dir/roundtrip_export.h5ad if present.",
     )
     parser.add_argument("--output-json", type=Path, required=True)
     parser.add_argument("--output-md", type=Path)
@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     args.work_dir.mkdir(parents=True, exist_ok=True)
-    bf_dir = args.work_dir / "dataset.bioframe"
+    bf_dir = args.work_dir / "dataset.c2g"
     exported = args.work_dir / "roundtrip_export.h5ad"
     timings: dict[str, float] = {}
     manifest_path = bf_dir / "manifest.json"
@@ -73,7 +73,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     result: dict[str, Any] = {
         "status": "complete",
         "source_h5ad": str(args.source_h5ad),
-        "bioframe_manifest": str(manifest_path),
+        "c2g_manifest": str(manifest_path),
         "exported_h5ad": str(exported),
         "reused_existing_materialization_and_export": reused,
         "chunk_rows": int(args.chunk_rows),

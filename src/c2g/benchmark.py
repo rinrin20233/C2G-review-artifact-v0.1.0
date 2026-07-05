@@ -17,9 +17,9 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from time import perf_counter
 from typing import Any
 
-from bioframe.workloads import WORKLOADS
-from bioframe.dataset import open_dataset
-from bioframe.matrix_store import (
+from c2g.workloads import WORKLOADS
+from c2g.dataset import open_dataset
+from c2g.matrix_store import (
     read_csc_zarr_feature_slice,
     read_csr_zarr_cell_slice,
     read_csr_zarr_feature_slice,
@@ -431,7 +431,7 @@ def run_online_query_benchmark(
 
     return {
         "dataset_id": manifest.get("dataset_id"),
-        "backend": "bioframe_dataset_api",
+        "backend": "c2g_dataset_api",
         "iterations": iterations,
         "warmup": warmup,
         "filter_column": filter_column,
@@ -479,7 +479,7 @@ def run_spatial_query_benchmark(
 ) -> dict[str, Any]:
     """Benchmark cell-centric spatial query workloads for online services.
 
-    The first implementation compares BioFrame with and without its spatial
+    The first implementation compares C2G with and without its spatial
     index. SpatialData is intentionally represented as an explicit baseline
     status field so the paper harness does not silently omit it.
     """
@@ -545,10 +545,10 @@ def run_spatial_query_benchmark(
     features = indexed.select_features(feature_ids)
     total = max(0, warmup) + max(1, iterations)
     method_results = {
-        "bioframe_indexed": _empty_spatial_method_result("uses persisted BioFrame spatial index"),
-        "bioframe_no_index": _empty_spatial_method_result("spatial index removed from in-memory manifest for ablation"),
+        "c2g_indexed": _empty_spatial_method_result("uses persisted C2G spatial index"),
+        "c2g_no_index": _empty_spatial_method_result("spatial index removed from in-memory manifest for ablation"),
         "raw_artifact_scan": _empty_spatial_method_result(
-            "directly scans BioFrame physical artifacts without Dataset/SpatialAccessor indexes; "
+            "directly scans C2G physical artifacts without Dataset/SpatialAccessor indexes; "
             "represents a plain NPY/Parquet file-composition baseline"
         ),
     }
@@ -617,8 +617,8 @@ def run_spatial_query_benchmark(
             )
         if not keep:
             continue
-        _append_spatial_iteration(method_results["bioframe_indexed"], indexed_outputs)
-        _append_spatial_iteration(method_results["bioframe_no_index"], no_index_outputs)
+        _append_spatial_iteration(method_results["c2g_indexed"], indexed_outputs)
+        _append_spatial_iteration(method_results["c2g_no_index"], no_index_outputs)
         _append_spatial_iteration(method_results["raw_artifact_scan"], raw_outputs)
         if duckdb_outputs is not None:
             _append_spatial_iteration(method_results["duckdb_parquet_scan"], duckdb_outputs)
@@ -684,7 +684,7 @@ def run_spatial_query_benchmark(
             ),
         },
         "notes": [
-            "bioframe_no_index removes spatial_index artifacts from an in-memory manifest only; source files are not modified.",
+            "c2g_no_index removes spatial_index artifacts from an in-memory manifest only; source files are not modified.",
             "raw_artifact_scan is intentionally a low-level file baseline and does not expose Q4 matrix joins or Q5 image patch descriptors.",
             "duckdb_parquet_scan is a generic SQL/Parquet baseline and does not expose Q4 matrix joins or Q5 image patch descriptors.",
             "Q5 returns media patch descriptors and bounds; it does not crop image pixels.",
@@ -791,8 +791,8 @@ def _raw_spatial_baseline_context(manifest: dict[str, Any], *, root: Path) -> di
     if obs_layout is None:
         raise ValueError("missing obs_wide_parquet layout for raw spatial baseline")
     obs_path = root / obs_layout["storage_refs"][0]
-    obs = pd.read_parquet(obs_path, columns=["obs_id", "__bioframe_order"])
-    obs = obs.sort_values("__bioframe_order", kind="mergesort")
+    obs = pd.read_parquet(obs_path, columns=["obs_id", "__c2g_order"])
+    obs = obs.sort_values("__c2g_order", kind="mergesort")
     cell_ids = obs["obs_id"].astype(str).to_numpy()
     id_to_position = {str(cell_id): int(position) for position, cell_id in enumerate(cell_ids.tolist())}
     coords = np.load(root / spatial_artifact["storage_ref"], mmap_mode="r")
@@ -930,7 +930,7 @@ def _duckdb_spatial_baseline_context(manifest: dict[str, Any], *, root: Path) ->
         "id_to_position": raw_context["id_to_position"],
         "object_tables": object_tables,
         "notes": [
-            "DuckDB baseline uses an in-memory registered cell coordinate table because BioFrame stores cell coordinates as NPY.",
+            "DuckDB baseline uses an in-memory registered cell coordinate table because C2G stores cell coordinates as NPY.",
             "Transcript/object records are read directly from Parquet with DuckDB predicates.",
         ],
     }
@@ -1362,7 +1362,7 @@ def run_dataloader_simulation(
 
 def _default_filter_column(obs: Any) -> str | None:
     for column in obs.columns:
-        if column == "__bioframe_order":
+        if column == "__c2g_order":
             continue
         if len(obs[column].dropna()) > 0:
             return str(column)

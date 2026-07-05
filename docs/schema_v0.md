@@ -12,7 +12,7 @@ Physical layouts: denormalized, workload-specific, and replaceable.
 ## Top-Level Manifest
 
 ```text
-bioframe_version
+c2g_version
 dataset_id
 dataset_version
 created_at

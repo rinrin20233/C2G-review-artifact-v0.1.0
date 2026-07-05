@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Run backed AnnData vs BioFrame baselines on SpatialCorpus h5ad files.
+"""Run backed AnnData vs C2G baselines on SpatialCorpus h5ad files.
 
 This wrapper is intentionally disk-conservative: for each selected h5ad it
-builds one BioFrame analysis artifact, runs the existing side-by-side baseline,
-then optionally removes the temporary BioFrame artifact.
+builds one C2G analysis artifact, runs the existing side-by-side baseline,
+then optionally removes the temporary C2G artifact.
 """
 
 from __future__ import annotations
@@ -75,8 +75,8 @@ def op_row(result: dict[str, Any], operation: str) -> dict[str, Any]:
     op = (result.get("operations") or {}).get(operation) or {}
     return {
         "anndata_ms": median_ms(op.get("anndata_backed")),
-        "bioframe_ms": median_ms(op.get("bioframe")),
-        "speedup": op.get("speedup_backed_over_bioframe"),
+        "c2g_ms": median_ms(op.get("c2g")),
+        "speedup": op.get("speedup_backed_over_c2g"),
         "error": op.get("anndata_backed_error"),
     }
 
@@ -84,15 +84,15 @@ def op_row(result: dict[str, Any], operation: str) -> dict[str, Any]:
 def benchmark_one(row: dict[str, str], args: argparse.Namespace) -> dict[str, Any]:
     source = find_h5ad(args.input_dir, row["name"])
     dataset_id = f"spatialcorpus_baseline_{source.stem}".replace(" ", "_")
-    artifact_dir = args.output_root / f"{dataset_id}.bioframe"
+    artifact_dir = args.output_root / f"{dataset_id}.c2g"
     e2e_json = args.output_root / f"{dataset_id}.e2e.json"
-    baseline_json = args.output_root / f"{dataset_id}.backed_vs_bioframe.json"
-    baseline_md = args.output_root / f"{dataset_id}.backed_vs_bioframe.md"
+    baseline_json = args.output_root / f"{dataset_id}.backed_vs_c2g.json"
+    baseline_md = args.output_root / f"{dataset_id}.backed_vs_c2g.md"
 
     e2e_cmd = [
         sys.executable,
         "-m",
-        "bioframe.cli",
+        "c2g.cli",
         "benchmark-e2e",
         str(source),
         str(artifact_dir),
@@ -112,10 +112,10 @@ def benchmark_one(row: dict[str, str], args: argparse.Namespace) -> dict[str, An
     ]
     baseline_cmd = [
         sys.executable,
-        "scripts/benchmark_h5ad_backed_vs_bioframe.py",
+        "scripts/benchmark_h5ad_backed_vs_c2g.py",
         "--h5ad",
         str(source),
-        "--bioframe",
+        "--c2g",
         str(artifact_dir / "manifest.json"),
         "--cell-count",
         str(args.cell_count),
@@ -158,14 +158,14 @@ def write_outputs(result: dict[str, Any], output_json: Path, output_md: Path) ->
     output_json.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
 
     lines = [
-        "# SpatialCorpus Backed AnnData vs BioFrame Baseline",
+        "# SpatialCorpus Backed AnnData vs C2G Baseline",
         "",
         f"- strategy: `{result['strategy']}`",
         f"- selected files: {len(result['results'])}",
         f"- delivery profile: `{result['delivery_profile']}`",
         f"- cleanup artifacts: {result['cleanup_artifacts']}",
         "",
-        "| file | cells | genes | operation | AnnData ms | BioFrame ms | speedup | note |",
+        "| file | cells | genes | operation | AnnData ms | C2G ms | speedup | note |",
         "|---|---:|---:|---|---:|---:|---:|---|",
     ]
     for item in result["results"]:
@@ -180,12 +180,12 @@ def write_outputs(result: dict[str, Any], output_json: Path, output_md: Path) ->
         for op_name in ("open", "matrix_cell_slice", "matrix_feature_slice", "anndata_view"):
             op = op_row(baseline, op_name)
             anndata = "timeout" if op["anndata_ms"] is None else f"{op['anndata_ms']:.3f}"
-            bioframe = "NA" if op["bioframe_ms"] is None else f"{op['bioframe_ms']:.3f}"
+            c2g = "NA" if op["c2g_ms"] is None else f"{op['c2g_ms']:.3f}"
             speedup = "NA" if op["speedup"] is None else f"{float(op['speedup']):.2f}x"
             note = op["error"] or ""
             lines.append(
                 f"| `{source['name']}` | {int(source['cells']):,} | {int(source['genes']):,} | "
-                f"{op_name} | {anndata} | {bioframe} | {speedup} | {note} |"
+                f"{op_name} | {anndata} | {c2g} | {speedup} | {note} |"
             )
     output_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -195,9 +195,9 @@ def main() -> None:
     parser.add_argument("--metrics-csv", type=Path, required=True)
     parser.add_argument("--input-dir", type=Path, required=True)
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--output-root", type=Path, default=Path("/private/tmp/bioframe_spatialcorpus_backed_baseline"))
-    parser.add_argument("--output-json", type=Path, default=Path("/private/tmp/bioframe_spatialcorpus_backed_baseline_summary.json"))
-    parser.add_argument("--output-md", type=Path, default=Path("/private/tmp/bioframe_spatialcorpus_backed_baseline_summary.md"))
+    parser.add_argument("--output-root", type=Path, default=Path("/private/tmp/c2g_spatialcorpus_backed_baseline"))
+    parser.add_argument("--output-json", type=Path, default=Path("/private/tmp/c2g_spatialcorpus_backed_baseline_summary.json"))
+    parser.add_argument("--output-md", type=Path, default=Path("/private/tmp/c2g_spatialcorpus_backed_baseline_summary.md"))
     parser.add_argument("--strategy", choices=["slowest-matrix", "largest", "storage-heavy", "input-order"], default="slowest-matrix")
     parser.add_argument("--file-name", action="append", help="Exact h5ad filename to include; can be repeated")
     parser.add_argument("--limit", type=int, default=3)

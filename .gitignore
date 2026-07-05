@@ -19,10 +19,10 @@ dist/
 venv/
 env/
 
-# Local BioFrame state and generated artifacts
-.bioframe_web/
+# Local C2G state and generated artifacts
+.c2g_web/
 public_collection_releases/
-*.bioframe/
+*.c2g/
 *.training_shards/
 *.zarr/
 *.h5ad

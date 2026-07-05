@@ -1,4 +1,4 @@
-"""User-facing Dataset API for BioFrame analysis layouts."""
+"""User-facing Dataset API for C2G analysis layouts."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
-from bioframe.export_h5ad import export_h5ad_analysis
-from bioframe.manifest import validate_manifest
-from bioframe.matrix_store import read_csr_zarr_cell_slice, read_csr_zarr_matrix, read_matrix_zarr_attrs, write_csr_zarr
-from bioframe.training_shards import audit_training_shards, benchmark_training_shards, write_rna_training_shards
+from c2g.export_h5ad import export_h5ad_analysis
+from c2g.manifest import validate_manifest
+from c2g.matrix_store import read_csr_zarr_cell_slice, read_csr_zarr_matrix, read_matrix_zarr_attrs, write_csr_zarr
+from c2g.training_shards import audit_training_shards, benchmark_training_shards, write_rna_training_shards
 
 
 def open_dataset(path: str | Path) -> "Dataset":
-    """Open a BioFrame dataset directory or manifest path."""
+    """Open a C2G dataset directory or manifest path."""
 
     input_path = Path(path)
     manifest_path = input_path if input_path.name == "manifest.json" else input_path / "manifest.json"
@@ -44,7 +44,7 @@ class FeatureSelection:
 
 
 class Dataset:
-    """Opened BioFrame analysis dataset.
+    """Opened C2G analysis dataset.
 
     This is the small SDK surface that online services and notebooks should use
     instead of poking at Parquet/Zarr paths directly.
@@ -115,7 +115,7 @@ class Dataset:
             selected = selected.iloc[: int(limit)]
         return CellSelection(
             ids=tuple(str(value) for value in selected.index),
-            positions=tuple(int(value) for value in selected["__bioframe_order"]),
+            positions=tuple(int(value) for value in selected["__c2g_order"]),
         )
 
     def count_cells(self, **filters: Any) -> int:
@@ -131,7 +131,7 @@ class Dataset:
         where, params = _sql_filter_clause(filters)
         if where is None:
             return None
-        query = f'SELECT "obs_id", "__bioframe_order" FROM obs WHERE {where} ORDER BY "obs_id"'
+        query = f'SELECT "obs_id", "__c2g_order" FROM obs WHERE {where} ORDER BY "obs_id"'
         if limit is not None and limit > 0:
             query += " LIMIT ?"
             params.append(str(int(limit)))
@@ -149,7 +149,7 @@ class Dataset:
             try:
                 position = int(row[1])
             except (TypeError, ValueError):
-                if str(row[0]) == "obs_id" and str(row[1]) == "__bioframe_order":
+                if str(row[0]) == "obs_id" and str(row[1]) == "__c2g_order":
                     continue
                 return None
             ids.append(str(row[0]))
@@ -219,8 +219,8 @@ class Dataset:
             return None
         if "obs_id" not in frame.columns:
             return None
-        if "__bioframe_order" in frame.columns:
-            frame["__bioframe_order"] = frame["__bioframe_order"].astype(int)
+        if "__c2g_order" in frame.columns:
+            frame["__c2g_order"] = frame["__c2g_order"].astype(int)
         frame = frame.set_index("obs_id")
         frame.index.name = None
         frame = frame.reindex(list(ids))
@@ -240,7 +240,7 @@ class Dataset:
             if feature_id not in var.index:
                 raise KeyError(f"feature id not found: {feature_id}")
             selected_ids.append(str(feature_id))
-            positions.append(int(var.loc[feature_id, "__bioframe_order"]))
+            positions.append(int(var.loc[feature_id, "__c2g_order"]))
         return FeatureSelection(ids=tuple(selected_ids), positions=tuple(positions))
 
     def to_anndata(
@@ -257,8 +257,8 @@ class Dataset:
         cell_selection = self._coerce_cells(cells)
         feature_selection = self._coerce_features(features)
         matrix = self.X.select(cells=cell_selection, features=feature_selection)
-        obs = self._obs_rows(cell_selection).drop(columns=["__bioframe_order"])
-        var = self._var().loc[list(feature_selection.ids)].drop(columns=["__bioframe_order"])
+        obs = self._obs_rows(cell_selection).drop(columns=["__c2g_order"])
+        var = self._var().loc[list(feature_selection.ids)].drop(columns=["__c2g_order"])
         adata = ad.AnnData(X=matrix, obs=obs.copy(), var=var.copy())
         for key in self.embeddings.keys():
             adata.obsm[key] = self.embeddings.read(key, cells=cell_selection)
@@ -301,10 +301,10 @@ class Dataset:
             return cells
         obs = self._obs()
         if cells is None:
-            ordered = obs.sort_values("__bioframe_order", kind="mergesort")
+            ordered = obs.sort_values("__c2g_order", kind="mergesort")
             return CellSelection(
                 ids=tuple(str(value) for value in ordered.index),
-                positions=tuple(int(value) for value in ordered["__bioframe_order"]),
+                positions=tuple(int(value) for value in ordered["__c2g_order"]),
             )
         ids = tuple(str(value) for value in cells)
         missing = [cell_id for cell_id in ids if cell_id not in obs.index]
@@ -312,16 +312,16 @@ class Dataset:
             raise KeyError(f"cell ids not found: {missing[:5]}")
         return CellSelection(
             ids=ids,
-            positions=tuple(int(obs.loc[cell_id, "__bioframe_order"]) for cell_id in ids),
+            positions=tuple(int(obs.loc[cell_id, "__c2g_order"]) for cell_id in ids),
         )
 
     def _coerce_features(self, features: FeatureSelection | Iterable[str] | None) -> FeatureSelection:
         var = self._var()
         if features is None:
-            ordered = var.sort_values("__bioframe_order", kind="mergesort")
+            ordered = var.sort_values("__c2g_order", kind="mergesort")
             return FeatureSelection(
                 ids=tuple(str(value) for value in ordered.index),
-                positions=tuple(int(value) for value in ordered["__bioframe_order"]),
+                positions=tuple(int(value) for value in ordered["__c2g_order"]),
             )
         if isinstance(features, FeatureSelection):
             return features
@@ -386,7 +386,7 @@ class PreprocessAccessor:
         matrix = _read_named_matrix(self.dataset, input_layer or "X").tocsr()
         obs = self.dataset._obs().copy()
         var = self.dataset._var().copy()
-        feature_ids = np.asarray([str(value) for value in var.sort_values("__bioframe_order", kind="mergesort").index])
+        feature_ids = np.asarray([str(value) for value in var.sort_values("__c2g_order", kind="mergesort").index])
         cell_counts = np.asarray(matrix.sum(axis=1)).ravel()
         cell_genes = np.diff(matrix.indptr)
         feature_counts = np.asarray(matrix.sum(axis=0)).ravel()
@@ -400,7 +400,7 @@ class PreprocessAccessor:
             mito_counts = np.zeros(matrix.shape[0], dtype=np.float64)
             pct_mito = np.zeros(matrix.shape[0], dtype=np.float64)
 
-        ordered_obs = obs.sort_values("__bioframe_order", kind="mergesort")
+        ordered_obs = obs.sort_values("__c2g_order", kind="mergesort")
         ordered_obs["total_counts"] = cell_counts
         ordered_obs["n_genes_by_counts"] = cell_genes
         ordered_obs["mito_counts"] = mito_counts
@@ -408,7 +408,7 @@ class PreprocessAccessor:
         obs = ordered_obs.sort_index()
         _write_obs_frame(self.dataset, obs)
 
-        ordered_var = var.sort_values("__bioframe_order", kind="mergesort")
+        ordered_var = var.sort_values("__c2g_order", kind="mergesort")
         ordered_var["total_counts"] = feature_counts
         ordered_var["n_cells_by_counts"] = feature_cells
         ordered_var["pct_dropout_by_counts"] = 100.0 * (1.0 - feature_cells / max(1, matrix.shape[0]))
@@ -431,7 +431,7 @@ class PreprocessAccessor:
             "source_path": f"qc/{output_key}",
             "storage_ref": str(path.relative_to(self.dataset.root)),
             "format": "json_v1",
-            "result_registry": "bioframe.analysis.qc",
+            "result_registry": "c2g.analysis.qc",
             "provenance": {
                 "operation": "qc_metrics",
                 "input_layer": input_layer or "X",
@@ -520,7 +520,7 @@ class PreprocessAccessor:
         flags = np.asarray([index in selected_positions for index in range(matrix.shape[1])], dtype=bool)
 
         var = self.dataset._var().copy()
-        ordered_var = var.sort_values("__bioframe_order", kind="mergesort")
+        ordered_var = var.sort_values("__c2g_order", kind="mergesort")
         ordered_var[str(key)] = flags
         ordered_var[f"{key}_means"] = means
         ordered_var[f"{key}_variances"] = variances
@@ -534,7 +534,7 @@ class PreprocessAccessor:
             "selection_column": str(key),
             "n_selected": int(flags.sum()),
             "n_vars": int(matrix.shape[1]),
-            "result_registry": "bioframe.analysis.feature_selection",
+            "result_registry": "c2g.analysis.feature_selection",
             "provenance": {
                 "operation": "highly_variable_genes",
                 "input_layer": input_layer,
@@ -557,7 +557,7 @@ class ToolsAccessor:
         *,
         input_layer: str = "log1p",
         n_components: int = 50,
-        key: str = "X_pca_bioframe",
+        key: str = "X_pca_c2g",
     ) -> dict[str, Any]:
         import numpy as np
 
@@ -582,7 +582,7 @@ class ToolsAccessor:
             "n_components": int(coords.shape[1]),
             "dtype": str(coords.dtype),
             "axis": "cell",
-            "result_registry": "bioframe.analysis.embeddings",
+            "result_registry": "c2g.analysis.embeddings",
             "provenance": {
                 "operation": "pca",
                 "input_layer": input_layer,
@@ -596,9 +596,9 @@ class ToolsAccessor:
     def neighbors(
         self,
         *,
-        embedding_key: str = "X_pca_bioframe",
+        embedding_key: str = "X_pca_c2g",
         n_neighbors: int = 15,
-        key: str = "bioframe_neighbors",
+        key: str = "c2g_neighbors",
     ) -> dict[str, Any]:
         import numpy as np
         from scipy import sparse
@@ -635,12 +635,12 @@ class ToolsAccessor:
     def cluster(
         self,
         *,
-        embedding_key: str = "X_pca_bioframe",
+        embedding_key: str = "X_pca_c2g",
         n_clusters: int = 8,
         method: str = "kmeans",
         resolution: float = 1.0,
         graph_key: str | None = None,
-        key: str = "bioframe_clusters",
+        key: str = "c2g_clusters",
         random_state: int = 0,
     ) -> dict[str, Any]:
         import pandas as pd
@@ -672,7 +672,7 @@ class ToolsAccessor:
             "categories": categories,
             "ordered": False,
             "method": actual_method,
-            "result_registry": "bioframe.analysis.clusterings",
+            "result_registry": "c2g.analysis.clusterings",
             "provenance": {
                 "operation": "cluster",
                 "embedding_key": embedding_key,
@@ -692,8 +692,8 @@ class ToolsAccessor:
     def leiden(
         self,
         *,
-        embedding_key: str = "X_pca_bioframe",
-        graph_key: str | None = "bioframe_neighbors",
+        embedding_key: str = "X_pca_c2g",
+        graph_key: str | None = "c2g_neighbors",
         resolution: float = 1.0,
         key: str = "leiden",
         random_state: int = 0,
@@ -712,8 +712,8 @@ class ToolsAccessor:
     def louvain(
         self,
         *,
-        embedding_key: str = "X_pca_bioframe",
-        graph_key: str | None = "bioframe_neighbors",
+        embedding_key: str = "X_pca_c2g",
+        graph_key: str | None = "c2g_neighbors",
         resolution: float = 1.0,
         key: str = "louvain",
         random_state: int = 0,
@@ -732,11 +732,11 @@ class ToolsAccessor:
     def umap(
         self,
         *,
-        embedding_key: str = "X_pca_bioframe",
+        embedding_key: str = "X_pca_c2g",
         n_components: int = 2,
         n_neighbors: int = 15,
         min_dist: float = 0.5,
-        key: str = "X_umap_bioframe",
+        key: str = "X_umap_c2g",
         random_state: int = 0,
     ) -> dict[str, Any]:
         import numpy as np
@@ -783,7 +783,7 @@ class ToolsAccessor:
         *,
         groupby: str,
         input_layer: str = "log1p",
-        key: str = "bioframe_rank_genes_groups",
+        key: str = "c2g_rank_genes_groups",
         top_n: int = 100,
     ) -> dict[str, Any]:
         import numpy as np
@@ -793,9 +793,9 @@ class ToolsAccessor:
         if groupby not in obs.columns:
             raise KeyError(f"obs column not found: {groupby}")
         matrix = _read_named_matrix(self.dataset, input_layer).toarray()
-        var = self.dataset._var().sort_values("__bioframe_order", kind="mergesort")
+        var = self.dataset._var().sort_values("__c2g_order", kind="mergesort")
         feature_ids = [str(value) for value in var.index]
-        labels = obs.sort_values("__bioframe_order", kind="mergesort")[groupby].astype(str).to_numpy()
+        labels = obs.sort_values("__c2g_order", kind="mergesort")[groupby].astype(str).to_numpy()
         groups = sorted(set(labels))
         records: list[dict[str, Any]] = []
         epsilon = 1e-9
@@ -840,7 +840,7 @@ class ToolsAccessor:
             "n_rows": int(len(table)),
             "groups": groups,
             "metrics": ["scores", "logfoldchanges", "mean_in", "mean_out"],
-            "result_registry": "bioframe.analysis.markers",
+            "result_registry": "c2g.analysis.markers",
             "provenance": {
                 "operation": "rank_genes_groups",
                 "groupby": groupby,
@@ -871,8 +871,8 @@ class ToolsAccessor:
         import pandas as pd
 
         matrix = _read_named_matrix(self.dataset, input_layer).tocsr()
-        var = self.dataset._var().sort_values("__bioframe_order", kind="mergesort")
-        feature_positions = {str(feature_id): int(row["__bioframe_order"]) for feature_id, row in var.iterrows()}
+        var = self.dataset._var().sort_values("__c2g_order", kind="mergesort")
+        feature_positions = {str(feature_id): int(row["__c2g_order"]) for feature_id, row in var.iterrows()}
         labels = [str(label) for label in marker_sets]
         scores = np.zeros((matrix.shape[0], len(labels)), dtype=np.float64)
         used_markers: dict[str, list[str]] = {}
@@ -887,7 +887,7 @@ class ToolsAccessor:
         assigned = [labels[int(index)] if labels and margins[row] >= float(min_score_margin) else "unknown" for row, index in enumerate(best)]
         categories = sorted(set(assigned), key=lambda value: (value == "unknown", value))
 
-        obs = self.dataset._obs().copy().sort_values("__bioframe_order", kind="mergesort")
+        obs = self.dataset._obs().copy().sort_values("__c2g_order", kind="mergesort")
         obs[str(key)] = pd.Categorical(assigned, categories=categories)
         obs[f"{key}_score"] = scores[np.arange(scores.shape[0]), best] if labels else 0.0
         obs[f"{key}_margin"] = margins
@@ -901,7 +901,7 @@ class ToolsAccessor:
             "column": str(key),
             "categories": categories,
             "used_markers": used_markers,
-            "result_registry": "bioframe.analysis.annotation",
+            "result_registry": "c2g.analysis.annotation",
             "provenance": {
                 "operation": "annotate_cells",
                 "input_layer": input_layer,
@@ -925,12 +925,12 @@ class ToolsAccessor:
         import numpy as np
         import pandas as pd
 
-        obs = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        obs = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         if groupby not in obs.columns:
             raise KeyError(f"obs column not found: {groupby}")
         matrix = _read_named_matrix(self.dataset, input_layer).tocsr()
-        var = self.dataset._var().sort_values("__bioframe_order", kind="mergesort")
-        feature_positions = {str(feature_id): int(row["__bioframe_order"]) for feature_id, row in var.iterrows()}
+        var = self.dataset._var().sort_values("__c2g_order", kind="mergesort")
+        feature_positions = {str(feature_id): int(row["__c2g_order"]) for feature_id, row in var.iterrows()}
         labels = obs[groupby].astype(str).to_numpy()
         records: list[dict[str, Any]] = []
         for pathway, genes in pathways.items():
@@ -957,7 +957,7 @@ class ToolsAccessor:
             records,
             subdir="pathways",
             artifact_type="pathway_enrichment",
-            registry="bioframe.analysis.pathways",
+            registry="c2g.analysis.pathways",
             provenance={"operation": "pathway_enrichment", "groupby": groupby, "input_layer": input_layer},
         )
 
@@ -973,12 +973,12 @@ class ToolsAccessor:
 
         import numpy as np
 
-        obs = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        obs = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         if groupby not in obs.columns:
             raise KeyError(f"obs column not found: {groupby}")
         matrix = _read_named_matrix(self.dataset, input_layer).tocsr()
-        var = self.dataset._var().sort_values("__bioframe_order", kind="mergesort")
-        feature_positions = {str(feature_id): int(row["__bioframe_order"]) for feature_id, row in var.iterrows()}
+        var = self.dataset._var().sort_values("__c2g_order", kind="mergesort")
+        feature_positions = {str(feature_id): int(row["__c2g_order"]) for feature_id, row in var.iterrows()}
         labels = obs[groupby].astype(str).to_numpy()
         groups = sorted(set(labels))
         group_means: dict[str, Any] = {}
@@ -1013,7 +1013,7 @@ class ToolsAccessor:
             records,
             subdir="communication",
             artifact_type="cell_communication",
-            registry="bioframe.analysis.communication",
+            registry="c2g.analysis.communication",
             provenance={"operation": "cell_communication", "groupby": groupby, "input_layer": input_layer},
         )
 
@@ -1034,7 +1034,7 @@ class ToolsAccessor:
 
         if (radius is None) == (k is None):
             raise ValueError("provide exactly one of radius or k")
-        obs = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        obs = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         if cell_type_column not in obs.columns:
             raise KeyError(f"obs column not found: {cell_type_column}")
         cell_types = [str(value) for value in obs[cell_type_column].astype(str)]
@@ -1070,7 +1070,7 @@ class ToolsAccessor:
             comp_records,
             subdir="spatial_niche",
             artifact_type="spatial_niche_composition",
-            registry="bioframe.analysis.spatial_niche",
+            registry="c2g.analysis.spatial_niche",
             provenance={
                 "operation": "spatial_niche_composition",
                 "cell_type_column": cell_type_column,
@@ -1086,7 +1086,7 @@ class ToolsAccessor:
             "composition_artifact_id": table_artifact["artifact_id"],
             "column": str(key),
             "categories": niche_categories,
-            "result_registry": "bioframe.analysis.spatial_niche",
+            "result_registry": "c2g.analysis.spatial_niche",
             "provenance": {
                 "operation": "spatial_niche",
                 "cell_type_column": cell_type_column,
@@ -1366,7 +1366,7 @@ class GraphAccessor:
         obs = self.dataset._obs()
         if cell_id not in obs.index:
             raise KeyError(f"cell id not found: {cell_id}")
-        position = int(obs.loc[cell_id, "__bioframe_order"])
+        position = int(obs.loc[cell_id, "__c2g_order"])
         artifact = self.metadata(key)
         row = read_csr_zarr_cell_slice(
             self.dataset.root / artifact["storage_ref"],
@@ -1380,7 +1380,7 @@ class GraphAccessor:
         )
         if top_n is not None:
             ordered = ordered[: int(top_n)]
-        ordered_obs = obs.sort_values("__bioframe_order", kind="mergesort")
+        ordered_obs = obs.sort_values("__c2g_order", kind="mergesort")
         ids = [str(ordered_obs.index[index]) for index, _ in ordered]
         weights = [float(weight) for _, weight in ordered]
         return pd.DataFrame({"cell_id": ids, "weight": weights})
@@ -1422,7 +1422,7 @@ class FeatureGraphAccessor:
         var = self.dataset._var()
         if feature_id not in var.index:
             raise KeyError(f"feature id not found: {feature_id}")
-        position = int(var.loc[feature_id, "__bioframe_order"])
+        position = int(var.loc[feature_id, "__c2g_order"])
         artifact = self.metadata(key)
         row = read_csr_zarr_cell_slice(
             self.dataset.root / artifact["storage_ref"],
@@ -1436,7 +1436,7 @@ class FeatureGraphAccessor:
         )
         if top_n is not None:
             ordered = ordered[: int(top_n)]
-        ordered_var = var.sort_values("__bioframe_order", kind="mergesort")
+        ordered_var = var.sort_values("__c2g_order", kind="mergesort")
         ids = [str(ordered_var.index[index]) for index, _ in ordered]
         weights = [float(weight) for _, weight in ordered]
         return pd.DataFrame({"feature_id": ids, "weight": weights})
@@ -1491,7 +1491,7 @@ class SpatialAccessor:
             raise ValueError("cell_size must be positive")
         x_bin = np.floor((xy[:, 0] - x_min) / effective_cell_size).astype(np.int64)
         y_bin = np.floor((xy[:, 1] - y_min) / effective_cell_size).astype(np.int64)
-        ordered = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        ordered = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         table = pd.DataFrame(
             {
                 "x_bin": x_bin,
@@ -1534,7 +1534,7 @@ class SpatialAccessor:
             },
             "n_cells": int(xy.shape[0]),
             "n_bins": int(table[["x_bin", "y_bin"]].drop_duplicates().shape[0]),
-            "result_registry": "bioframe.spatial.indexes",
+            "result_registry": "c2g.spatial.indexes",
             "provenance": {
                 "operation": "build_spatial_grid_index",
                 "source_artifact_id": artifact.get("artifact_id"),
@@ -1593,7 +1593,7 @@ class SpatialAccessor:
             & (coords[:, 1] >= float(y_min))
             & (coords[:, 1] <= float(y_max))
         )
-        ordered = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        ordered = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         positions = np.nonzero(mask)[0]
         return CellSelection(
             ids=tuple(str(value) for value in ordered.index[positions]),
@@ -1654,7 +1654,7 @@ class SpatialAccessor:
         order = selected_positions[order_index]
         ordered_distances = selected_distances[order_index]
         obs = self.dataset._obs()
-        ordered_obs = obs.sort_values("__bioframe_order", kind="mergesort")
+        ordered_obs = obs.sort_values("__c2g_order", kind="mergesort")
         return pd.DataFrame(
             {
                 "cell_id": [str(ordered_obs.index[index]) for index in order],
@@ -1686,7 +1686,7 @@ class SpatialAccessor:
         artifact = self._require_artifact()
         coords = np.load(self.dataset.root / artifact["storage_ref"], mmap_mode="r")
         xy = np.asarray(coords[:, :2], dtype=np.float64)
-        ordered_obs = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        ordered_obs = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         metadata = self._neighbor_metadata_frame(metadata_columns)
         rows: list[dict[str, Any]] = []
         for source_id in source_ids:
@@ -1752,7 +1752,7 @@ class SpatialAccessor:
             for position in candidate_positions
             if _point_in_polygon(float(xy[position, 0]), float(xy[position, 1]), points, include_boundary=include_boundary)
         ]
-        ordered_obs = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        ordered_obs = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         return CellSelection(
             ids=tuple(str(ordered_obs.index[position]) for position in inside_positions),
             positions=tuple(inside_positions),
@@ -1859,7 +1859,7 @@ class SpatialAccessor:
                         float(y_max),
                         payload_columns=tuple(str(column) for column in index.get("payload_columns", [])),
                     )
-                    filtered.attrs["bioframe_query_engine"] = "duckdb_parquet_scan"
+                    filtered.attrs["c2g_query_engine"] = "duckdb_parquet_scan"
                 else:
                     filtered = _query_spatial_object_rtree_sqlite(
                         self.dataset.root / index["storage_ref"],
@@ -1868,7 +1868,7 @@ class SpatialAccessor:
                         float(x_max),
                         float(y_max),
                     )
-                    filtered.attrs["bioframe_query_engine"] = "sqlite_rtree"
+                    filtered.attrs["c2g_query_engine"] = "sqlite_rtree"
                 filtered.insert(0, "artifact_id", str(artifact.get("artifact_id")))
                 frames.append(filtered)
                 continue
@@ -1933,7 +1933,7 @@ class SpatialAccessor:
                 "n_records": int(result["n_records"]),
                 "payload_columns": list(result["payload_columns"]),
                 "bounds": result["bounds"],
-                "result_registry": "bioframe.spatial.object_indexes",
+                "result_registry": "c2g.spatial.object_indexes",
                 "provenance": {
                     "operation": "build_spatial_object_rtree_index",
                     "source_artifact_id": artifact.get("artifact_id"),
@@ -1951,7 +1951,7 @@ class SpatialAccessor:
         obs = self.dataset._obs()
         if cell_id not in obs.index:
             raise KeyError(f"cell id not found: {cell_id}")
-        return int(obs.loc[cell_id, "__bioframe_order"])
+        return int(obs.loc[cell_id, "__c2g_order"])
 
     def neighbors(
         self,
@@ -1991,7 +1991,7 @@ class SpatialAccessor:
                 "include_self": bool(include_self),
                 "coordinate_system": artifact.get("coordinate_system"),
             },
-            registry="bioframe.spatial.graphs",
+            registry="c2g.spatial.graphs",
         )
         return result
 
@@ -2014,7 +2014,7 @@ class SpatialAccessor:
         y_bin = np.clip(np.digitize(xy[:, 1], y_edges, right=False) - 1, 0, int(y_bins) - 1)
         frame = pd.DataFrame({"x_bin": x_bin, "y_bin": y_bin})
         if obs_column is not None:
-            obs = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+            obs = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
             if obs_column not in obs.columns:
                 raise KeyError(f"obs column not found: {obs_column}")
             frame[str(obs_column)] = obs[str(obs_column)].astype(str).to_numpy()
@@ -2150,7 +2150,7 @@ class SpatialAccessor:
         columns = [str(column) for column in metadata_columns]
         if not columns:
             return None
-        obs = self.dataset._obs().sort_values("__bioframe_order", kind="mergesort")
+        obs = self.dataset._obs().sort_values("__c2g_order", kind="mergesort")
         missing = [column for column in columns if column not in obs.columns]
         if missing:
             raise KeyError(f"obs column not found: {missing[0]}")
@@ -2384,7 +2384,7 @@ class TrainingAccessor:
 
         accessor = self
 
-        class BioFrameTorchDataset(torch.utils.data.IterableDataset):
+        class C2GTorchDataset(torch.utils.data.IterableDataset):
             def __iter__(self) -> Any:
                 worker_info = torch.utils.data.get_worker_info()
                 worker_seed = seed if worker_info is None else seed + int(worker_info.id)
@@ -2400,7 +2400,7 @@ class TrainingAccessor:
                     )
                 )
 
-        return BioFrameTorchDataset()
+        return C2GTorchDataset()
 
     def torch_dataloader(
         self,
@@ -2439,8 +2439,8 @@ def _read_frame(path: Path, *, id_column: str, category_contract: dict[str, Any]
     import pandas as pd
 
     frame = pd.read_parquet(path)
-    if "__bioframe_order" not in frame.columns:
-        frame.insert(1, "__bioframe_order", range(len(frame)))
+    if "__c2g_order" not in frame.columns:
+        frame.insert(1, "__c2g_order", range(len(frame)))
     frame = _apply_category_contract(frame, pd=pd, category_contract=category_contract)
     frame = frame.set_index(id_column)
     frame.index.name = None
@@ -2547,7 +2547,7 @@ def _write_derived_layer(
         "chunk_policy": attrs.get("chunk_policy"),
         "profile": "analysis",
         "derived": True,
-        "result_registry": "bioframe.analysis.layers",
+        "result_registry": "c2g.analysis.layers",
         "valid_for_workloads": [
             "matrix_cell_slice",
             "matrix_feature_slice",
@@ -2953,7 +2953,7 @@ def _write_graph_artifact(
     source_path: str,
     operation: str,
     parameters: dict[str, Any],
-    registry: str = "bioframe.analysis.graphs",
+    registry: str = "c2g.analysis.graphs",
 ) -> dict[str, Any]:
     import numpy as np
     from scipy import sparse
@@ -3063,7 +3063,7 @@ def _write_embedding_artifact(
         "n_components": int(array.shape[1]) if array.ndim > 1 else 1,
         "dtype": str(array.dtype),
         "axis": "cell",
-        "result_registry": "bioframe.analysis.embeddings",
+        "result_registry": "c2g.analysis.embeddings",
         "provenance": {
             "operation": operation,
             **parameters,
@@ -3287,7 +3287,7 @@ def _is_media_artifact(artifact: dict[str, Any]) -> bool:
         artifact_type in {"media", "image", "spatial_media", "spatial_image", "image_media"}
         or "image" in artifact_type
         or "media" in artifact_type
-        or registry.startswith("bioframe.spatial.media")
+        or registry.startswith("c2g.spatial.media")
         or source_path.startswith(("images/", "labels/"))
     )
 
@@ -3300,7 +3300,7 @@ def _is_spatial_object_artifact(artifact: dict[str, Any]) -> bool:
     source_path = str(artifact.get("source_path", "")).lower()
     return (
         artifact_type in {"spatial_objects", "spatial_object_table", "transcripts", "spots", "points", "object_table"}
-        or registry.startswith("bioframe.spatial.objects")
+        or registry.startswith("c2g.spatial.objects")
         or source_path.startswith(("points/", "transcripts/", "spots/", "objects/"))
     )
 
@@ -3357,7 +3357,7 @@ def _should_query_spatial_object_with_duckdb(
     if not _duckdb_available():
         return False
     expected_hits = _estimate_spatial_object_hits(index, x_min=x_min, y_min=y_min, x_max=x_max, y_max=y_max)
-    threshold = int(os.environ.get("BIOFRAME_OBJECT_QUERY_DUCKDB_MIN_HITS", "200000"))
+    threshold = int(os.environ.get("C2G_OBJECT_QUERY_DUCKDB_MIN_HITS", "200000"))
     return expected_hits >= threshold
 
 

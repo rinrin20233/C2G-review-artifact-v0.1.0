@@ -33,8 +33,8 @@ Every imported source object must produce a source-map entry:
 ```text
 source_format
 source_path
-bioframe_object_type
-bioframe_object_id
+c2g_object_type
+c2g_object_id
 transform_applied
 roundtrip_policy
 loss_policy

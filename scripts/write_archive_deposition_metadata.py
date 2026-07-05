@@ -16,7 +16,7 @@ DEFAULT_KEYWORDS = (
     "single-cell omics",
     "spatial omics",
     "multi-omics",
-    "BioFrame",
+    "C2G",
     "public collection",
     "h5ad",
     "recipe-only metadata",
@@ -82,7 +82,7 @@ def build_deposition_metadata(archive_manifest_path: Path, *, creators: list[str
     )
     zenodo_metadata = {
         "upload_type": "dataset",
-        "title": f"BioFrame Public Collection {release_version}",
+        "title": f"C2G Public Collection {release_version}",
         "creators": creator_records,
         "description": description,
         "access_right": "open",
@@ -91,7 +91,7 @@ def build_deposition_metadata(archive_manifest_path: Path, *, creators: list[str
         "notes": notes,
     }
     return {
-        "schema_version": "bioframe.archive_deposition_metadata.v1",
+        "schema_version": "c2g.archive_deposition_metadata.v1",
         "status": "ready_for_deposition",
         "created_at": _utc_now(),
         "archive_manifest": str(archive_manifest_path),
@@ -152,7 +152,7 @@ def _description(release_version: str, counts: dict[str, Any], data_body_summary
             f"payload bytes: {data_body_summary.get('payload_bytes', 0)}."
         )
     return (
-        f"BioFrame Public Collection {release_version} is a curated monthly release for "
+        f"C2G Public Collection {release_version} is a curated monthly release for "
         f"single-cell, spatial, and multi-omics dataset discovery and reuse. Release counts: "
         f"{count_text}. The archive contains machine-readable metadata, checksums, review "
         f"evidence, access recipes, and any approved redistributable materialized assets."

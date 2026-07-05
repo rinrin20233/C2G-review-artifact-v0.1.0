@@ -1,12 +1,12 @@
 {
-  "root": "/private/tmp/bioframe_curated_datasetops",
+  "root": "/private/tmp/c2g_curated_datasetops",
   "month": "2026-06",
   "version": "2026.06-curated",
-  "work_dir": "/private/tmp/bioframe_curated_run_2026_06",
+  "work_dir": "/private/tmp/c2g_curated_run_2026_06",
   "cellxgene_discover": {
     "enabled": true,
-    "manifest_output": "/private/tmp/bioframe_curated_run_2026_06/cellxgene_discover.tsv",
-    "watcher_output_dir": "/private/tmp/bioframe_curated_run_2026_06/cellxgene",
+    "manifest_output": "/private/tmp/c2g_curated_run_2026_06/cellxgene_discover.tsv",
+    "watcher_output_dir": "/private/tmp/c2g_curated_run_2026_06/cellxgene",
     "limit_collections": 1,
     "limit_datasets": 10,
     "license": "unknown",
@@ -15,31 +15,31 @@
   "geo_series": {
     "enabled": false,
     "accession": ["GSE178361", "GSE318562"],
-    "manifest_output": "/private/tmp/bioframe_curated_run_2026_06/geo_series.tsv",
-    "watcher_output_dir": "/private/tmp/bioframe_curated_run_2026_06/geo"
+    "manifest_output": "/private/tmp/c2g_curated_run_2026_06/geo_series.tsv",
+    "watcher_output_dir": "/private/tmp/c2g_curated_run_2026_06/geo"
   },
   "geo_search": [
     {
       "enabled": false,
       "query": "single-cell RNA-seq h5ad",
       "limit": 10,
-      "search_manifest_output": "/private/tmp/bioframe_curated_run_2026_06/geo_search_single_cell.tsv",
-      "manifest_output": "/private/tmp/bioframe_curated_run_2026_06/geo_search_single_cell_series.tsv",
-      "watcher_output_dir": "/private/tmp/bioframe_curated_run_2026_06/geo_search_single_cell"
+      "search_manifest_output": "/private/tmp/c2g_curated_run_2026_06/geo_search_single_cell.tsv",
+      "manifest_output": "/private/tmp/c2g_curated_run_2026_06/geo_search_single_cell_series.tsv",
+      "watcher_output_dir": "/private/tmp/c2g_curated_run_2026_06/geo_search_single_cell"
     },
     {
       "enabled": false,
       "query": "spatial transcriptomics Visium Xenium",
       "limit": 10,
-      "search_manifest_output": "/private/tmp/bioframe_curated_run_2026_06/geo_search_spatial.tsv",
-      "manifest_output": "/private/tmp/bioframe_curated_run_2026_06/geo_search_spatial_series.tsv",
-      "watcher_output_dir": "/private/tmp/bioframe_curated_run_2026_06/geo_search_spatial"
+      "search_manifest_output": "/private/tmp/c2g_curated_run_2026_06/geo_search_spatial.tsv",
+      "manifest_output": "/private/tmp/c2g_curated_run_2026_06/geo_search_spatial_series.tsv",
+      "watcher_output_dir": "/private/tmp/c2g_curated_run_2026_06/geo_search_spatial"
     }
   ],
   "zenodo_records": {
     "enabled": false,
     "record_id": ["15236812"],
-    "manifest_output": "/private/tmp/bioframe_curated_run_2026_06/zenodo_records.tsv",
+    "manifest_output": "/private/tmp/c2g_curated_run_2026_06/zenodo_records.tsv",
     "include_file_pattern": ["\\.h5ad$"],
     "max_asset_bytes": 1000000000
   },
@@ -47,7 +47,7 @@
     {
       "enabled": false,
       "query": "h5ad single-cell",
-      "manifest_output": "/private/tmp/bioframe_curated_run_2026_06/zenodo_search_single_cell.tsv",
+      "manifest_output": "/private/tmp/c2g_curated_run_2026_06/zenodo_search_single_cell.tsv",
       "size": 25,
       "sort": "bestmatch",
       "include_file_pattern": ["\\.h5ad$"],
@@ -58,7 +58,7 @@
     {
       "enabled": false,
       "query": "h5ad spatial transcriptomics",
-      "manifest_output": "/private/tmp/bioframe_curated_run_2026_06/zenodo_search_spatial.tsv",
+      "manifest_output": "/private/tmp/c2g_curated_run_2026_06/zenodo_search_spatial.tsv",
       "size": 25,
       "sort": "bestmatch",
       "include_file_pattern": ["\\.h5ad$"],
@@ -69,16 +69,16 @@
   ],
   "enrichment": {
     "input": "curated_public_assets.raw.tsv",
-    "output": "/private/tmp/bioframe_curated_run_2026_06/curated_public_assets.tsv",
+    "output": "/private/tmp/c2g_curated_run_2026_06/curated_public_assets.tsv",
     "download_sources": true,
-    "download_dir": "/private/tmp/bioframe_curated_run_2026_06/downloads",
+    "download_dir": "/private/tmp/c2g_curated_run_2026_06/downloads",
     "max_download_bytes": 5000000000
   },
   "triage": {
     "enabled": true,
-    "report": "/private/tmp/bioframe_curated_run_2026_06/curated_asset_triage.json",
+    "report": "/private/tmp/c2g_curated_run_2026_06/curated_asset_triage.json",
     "apply_policy": true,
-    "policy_output": "/private/tmp/bioframe_curated_run_2026_06/curated_assets.policy.tsv",
+    "policy_output": "/private/tmp/c2g_curated_run_2026_06/curated_assets.policy.tsv",
     "max_recommended_bytes": 1000000000,
     "materialize_top_n": 10,
     "materialize_tier": ["high", "medium"],

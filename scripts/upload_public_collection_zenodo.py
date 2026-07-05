@@ -129,7 +129,7 @@ def upload_public_collection_to_zenodo(
         planned.append({"method": "POST", "url": "<deposition_publish>", "purpose": "publish_deposition"})
     if not execute:
         return {
-            "schema_version": "bioframe.zenodo_upload_report.v1",
+            "schema_version": "c2g.zenodo_upload_report.v1",
             "status": "dry_run",
             "created_at": _utc_now(),
             "sandbox": sandbox,
@@ -200,7 +200,7 @@ def upload_public_collection_to_zenodo(
         )
 
     return {
-        "schema_version": "bioframe.zenodo_upload_report.v1",
+        "schema_version": "c2g.zenodo_upload_report.v1",
         "status": "published" if publish else "draft_uploaded",
         "created_at": _utc_now(),
         "sandbox": sandbox,

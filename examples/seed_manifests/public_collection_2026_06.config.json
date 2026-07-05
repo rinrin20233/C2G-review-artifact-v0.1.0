@@ -4,9 +4,9 @@
     "license": "unknown",
     "limit_collections": 3,
     "limit_datasets": 25,
-    "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/cellxgene_discover.tsv",
+    "manifest_output": "/tmp/c2g_public_collection_2026_06/run/cellxgene_discover.tsv",
     "redistributable": false,
-    "watcher_output_dir": "/tmp/bioframe_public_collection_2026_06/run/cellxgene"
+    "watcher_output_dir": "/tmp/c2g_public_collection_2026_06/run/cellxgene"
   },
   "geo_series": {
     "accession": [
@@ -15,33 +15,33 @@
       "GSE335275"
     ],
     "enabled": true,
-    "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/geo_series.tsv",
-    "watcher_output_dir": "/tmp/bioframe_public_collection_2026_06/run/geo"
+    "manifest_output": "/tmp/c2g_public_collection_2026_06/run/geo_series.tsv",
+    "watcher_output_dir": "/tmp/c2g_public_collection_2026_06/run/geo"
   },
   "geo_search": [
     {
       "enabled": true,
       "limit": 5,
-      "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/geo_search_single_cell_series.tsv",
+      "manifest_output": "/tmp/c2g_public_collection_2026_06/run/geo_search_single_cell_series.tsv",
       "query": "single-cell RNA-seq h5ad",
-      "search_manifest_output": "/tmp/bioframe_public_collection_2026_06/run/geo_search_single_cell.tsv",
-      "watcher_output_dir": "/tmp/bioframe_public_collection_2026_06/run/geo_search_single_cell"
+      "search_manifest_output": "/tmp/c2g_public_collection_2026_06/run/geo_search_single_cell.tsv",
+      "watcher_output_dir": "/tmp/c2g_public_collection_2026_06/run/geo_search_single_cell"
     },
     {
       "enabled": true,
       "limit": 5,
-      "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/geo_search_spatial_series.tsv",
+      "manifest_output": "/tmp/c2g_public_collection_2026_06/run/geo_search_spatial_series.tsv",
       "query": "spatial transcriptomics Visium Xenium",
-      "search_manifest_output": "/tmp/bioframe_public_collection_2026_06/run/geo_search_spatial.tsv",
-      "watcher_output_dir": "/tmp/bioframe_public_collection_2026_06/run/geo_search_spatial"
+      "search_manifest_output": "/tmp/c2g_public_collection_2026_06/run/geo_search_spatial.tsv",
+      "watcher_output_dir": "/tmp/c2g_public_collection_2026_06/run/geo_search_spatial"
     },
     {
       "enabled": true,
       "limit": 5,
-      "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/geo_search_multiome_series.tsv",
+      "manifest_output": "/tmp/c2g_public_collection_2026_06/run/geo_search_multiome_series.tsv",
       "query": "single-cell multiome scATAC RNA",
-      "search_manifest_output": "/tmp/bioframe_public_collection_2026_06/run/geo_search_multiome.tsv",
-      "watcher_output_dir": "/tmp/bioframe_public_collection_2026_06/run/geo_search_multiome"
+      "search_manifest_output": "/tmp/c2g_public_collection_2026_06/run/geo_search_multiome.tsv",
+      "watcher_output_dir": "/tmp/c2g_public_collection_2026_06/run/geo_search_multiome"
     }
   ],
   "htan_offline": [
@@ -54,7 +54,7 @@
       "file_manifest": [],
       "metadata_dir": [],
       "portal_bundle": null,
-      "watcher_output_dir": "/tmp/bioframe_public_collection_2026_06/run/htan_human_tumor_atlas"
+      "watcher_output_dir": "/tmp/c2g_public_collection_2026_06/run/htan_human_tumor_atlas"
     }
   ],
   "month": "2026-06",
@@ -71,7 +71,7 @@
     "require_recipe": true,
     "reviewer": "public-collection-monthly"
   },
-  "root": "/tmp/bioframe_public_collection_2026_06/datasetops",
+  "root": "/tmp/c2g_public_collection_2026_06/datasetops",
   "triage": {
     "apply_policy": true,
     "enabled": true,
@@ -80,19 +80,19 @@
     ],
     "materialize_top_n": 3,
     "max_recommended_bytes": 100000000,
-    "policy_output": "/tmp/bioframe_public_collection_2026_06/run/curated_assets.policy.tsv",
-    "report": "/tmp/bioframe_public_collection_2026_06/run/curated_asset_triage.json",
+    "policy_output": "/tmp/c2g_public_collection_2026_06/run/curated_assets.policy.tsv",
+    "report": "/tmp/c2g_public_collection_2026_06/run/curated_asset_triage.json",
     "top_n": 100
   },
   "version": "2026.06-public-collection",
-  "work_dir": "/tmp/bioframe_public_collection_2026_06/run",
+  "work_dir": "/tmp/c2g_public_collection_2026_06/run",
   "zenodo_search": [
     {
       "enabled": true,
       "include_file_pattern": [
         "\\.h5ad$"
       ],
-      "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/zenodo_search_celegans.tsv",
+      "manifest_output": "/tmp/c2g_public_collection_2026_06/run/zenodo_search_celegans.tsv",
       "max_asset_bytes": 1000000000,
       "query": "celegans scRNA data set objects h5ad",
       "require_complete_asset_metadata": true,
@@ -105,7 +105,7 @@
       "include_file_pattern": [
         "\\.h5ad$"
       ],
-      "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/zenodo_search_single_cell.tsv",
+      "manifest_output": "/tmp/c2g_public_collection_2026_06/run/zenodo_search_single_cell.tsv",
       "max_asset_bytes": 1000000000,
       "query": "h5ad single-cell atlas",
       "require_complete_asset_metadata": true,
@@ -118,7 +118,7 @@
       "include_file_pattern": [
         "\\.h5ad$"
       ],
-      "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/zenodo_search_spatial.tsv",
+      "manifest_output": "/tmp/c2g_public_collection_2026_06/run/zenodo_search_spatial.tsv",
       "max_asset_bytes": 1000000000,
       "query": "h5ad spatial transcriptomics",
       "require_complete_asset_metadata": true,
@@ -131,7 +131,7 @@
       "include_file_pattern": [
         "\\.h5ad$"
       ],
-      "manifest_output": "/tmp/bioframe_public_collection_2026_06/run/zenodo_search_multiome.tsv",
+      "manifest_output": "/tmp/c2g_public_collection_2026_06/run/zenodo_search_multiome.tsv",
       "max_asset_bytes": 1000000000,
       "query": "single-cell multiome h5ad",
       "require_complete_asset_metadata": true,

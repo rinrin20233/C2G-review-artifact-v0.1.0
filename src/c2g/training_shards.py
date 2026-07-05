@@ -642,13 +642,13 @@ def _read_ordered_obs_metadata(
 
     layout = _layout_by_id(analysis_manifest, "obs_wide_parquet")
     table = pd.read_parquet(analysis_root / layout["storage_refs"][0])
-    if "__bioframe_order" not in table.columns:
-        table.insert(1, "__bioframe_order", range(len(table)))
-    requested = list(dict.fromkeys(["obs_id", "__bioframe_order"] + [column for column in columns if column in table.columns]))
+    if "__c2g_order" not in table.columns:
+        table.insert(1, "__c2g_order", range(len(table)))
+    requested = list(dict.fromkeys(["obs_id", "__c2g_order"] + [column for column in columns if column in table.columns]))
     missing = [column for column in columns if column not in table.columns]
     if missing:
         raise ValueError(f"metadata columns not found in obs_wide: {missing}")
-    return table[requested].sort_values("__bioframe_order", kind="mergesort").reset_index(drop=True)
+    return table[requested].sort_values("__c2g_order", kind="mergesort").reset_index(drop=True)
 
 
 def _build_split_assignments(
@@ -744,7 +744,7 @@ def _metadata_balance_report(root: Path, shards: list[dict[str, Any]]) -> dict[s
     table = pd.concat(frames, ignore_index=True)
     report: dict[str, Any] = {}
     for column in table.columns:
-        if column in {"obs_id", "__bioframe_order", "__shard_id"}:
+        if column in {"obs_id", "__c2g_order", "__shard_id"}:
             continue
         global_counts = table[column].astype(str).value_counts(dropna=False)
         shard_max_fractions: list[float] = []

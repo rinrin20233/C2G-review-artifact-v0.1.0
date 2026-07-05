@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Verify the final publication gate for a BioFrame public collection release."""
+"""Verify the final publication gate for a C2G public collection release."""
 
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ def verify_release_completion(
 
     status = _completion_status(gates, errors)
     return {
-        "schema_version": "bioframe.public_collection_release_completion.v1",
+        "schema_version": "c2g.public_collection_release_completion.v1",
         "status": status,
         "created_at": _utc_now(),
         "release_version": release_version,

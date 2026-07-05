@@ -1,6 +1,6 @@
 import unittest
 
-from bioframe.h5ad import AnnDataLikeSummary, plan_h5ad_import
+from c2g.h5ad import AnnDataLikeSummary, plan_h5ad_import
 
 
 class H5adPlanTest(unittest.TestCase):

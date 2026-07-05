@@ -1,5 +1,5 @@
 {
-  "schema_version": "bioframe.delivery_acceptance_spec.v1",
+  "schema_version": "c2g.delivery_acceptance_spec.v1",
   "release_id": "example-release",
   "require_no_warnings": false,
   "artifacts": {

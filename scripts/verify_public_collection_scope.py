@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Verify scope and composition requirements for a BioFrame public collection release."""
+"""Verify scope and composition requirements for a C2G public collection release."""
 
 from __future__ import annotations
 
@@ -128,7 +128,7 @@ def verify_scope(
     }
 
     return {
-        "schema_version": "bioframe.public_collection_scope_verification.v1",
+        "schema_version": "c2g.public_collection_scope_verification.v1",
         "status": "ok" if not errors else "failed",
         "created_at": _utc_now(),
         "release_dir": str(release_dir),

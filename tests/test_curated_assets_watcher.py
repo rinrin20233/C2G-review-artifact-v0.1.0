@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from bioframe.watchers import curated_assets as curated_assets_module
-from bioframe.watchers.curated_assets import (
+from c2g.watchers import curated_assets as curated_assets_module
+from c2g.watchers.curated_assets import (
     apply_curated_asset_triage_policy,
     audit_curated_asset_manifests,
     enrich_curated_asset_manifest,
@@ -16,7 +16,7 @@ from bioframe.watchers.curated_assets import (
     triage_curated_asset_manifests,
     watch_curated_assets_offline,
 )
-from bioframe.datasetops import layered_catalog_to_source_catalog
+from c2g.datasetops import layered_catalog_to_source_catalog
 
 
 class CuratedAssetsWatcherTest(unittest.TestCase):
@@ -961,7 +961,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                     {
                         "collection_id": "curated_public_h5ad",
                         "collection_title": "Curated public h5ad",
-                        "provider": "BioFrame fixtures",
+                        "provider": "C2G fixtures",
                         "landing_page": "https://fixtures.local/curated-public-h5ad",
                         "dataset_id": "curated-public-h5ad-1",
                         "title": "Curated public h5ad fixture",
@@ -1071,7 +1071,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                     {
                         "collection_id": "config_public_h5ad",
                         "collection_title": "Config public h5ad",
-                        "provider": "BioFrame fixtures",
+                        "provider": "C2G fixtures",
                         "landing_page": "https://fixtures.local/config-public-h5ad",
                         "dataset_id": "config-public-h5ad-1",
                         "title": "Config public h5ad fixture",
@@ -1161,7 +1161,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                     }
                 raise AssertionError(url)
 
-            with mock.patch("bioframe.watchers.cellxgene._fetch_json", side_effect=fake_fetch):
+            with mock.patch("c2g.watchers.cellxgene._fetch_json", side_effect=fake_fetch):
                 result = run_curated_assets_monthly_release_config(config)
 
             self.assertEqual(result.status, "released")
@@ -1198,7 +1198,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
             self.assertFalse(_contains_key(result.details["triage"], "local_path"))
             self.assertEqual(result.details["triage_policy"]["materialize_row_count"], 1)
             run_summary = json.loads((root / "run" / "monthly_run_summary.json").read_text(encoding="utf-8"))
-            self.assertEqual(run_summary["schema_version"], "bioframe.monthly_run_summary.v1")
+            self.assertEqual(run_summary["schema_version"], "c2g.monthly_run_summary.v1")
             self.assertEqual(run_summary["status"], "released")
             self.assertEqual(run_summary["sources"]["cellxgene_discover"]["export"]["dataset_count"], 1)
             self.assertEqual(run_summary["sources"]["htan_offline"]["total_sample_count"], 1)
@@ -1214,7 +1214,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
             self.assertTrue((release_dir / "materialization_plan.json").exists())
             self.assertTrue((release_dir / "materialization_plan.md").exists())
             plan = json.loads((release_dir / "materialization_plan.json").read_text(encoding="utf-8"))
-            self.assertEqual(plan["schema_version"], "bioframe.public_collection_materialization_plan.v1")
+            self.assertEqual(plan["schema_version"], "c2g.public_collection_materialization_plan.v1")
             self.assertEqual(plan["summary"]["planned_materialize_count"], 1)
             self.assertEqual(plan["summary"]["planned_recipe_only_count"], 0)
             self.assertEqual(plan["summary"]["local_ready_materialize_count"], 1)
@@ -1383,7 +1383,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            with mock.patch("bioframe.watchers.cellxgene._fetch_json", side_effect=fake_fetch):
+            with mock.patch("c2g.watchers.cellxgene._fetch_json", side_effect=fake_fetch):
                 result = run_curated_assets_monthly_release_config(config)
 
             self.assertEqual(result.status, "released")
@@ -1435,7 +1435,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            with mock.patch("bioframe.watchers.geo._fetch_text", return_value=soft_text):
+            with mock.patch("c2g.watchers.geo._fetch_text", return_value=soft_text):
                 result = run_curated_assets_monthly_release_config(config)
 
             self.assertEqual(result.status, "released")
@@ -1498,8 +1498,8 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                     return {"esearchresult": {"idlist": ["10"]}}
                 return {"result": {"10": {"accession": "GSE654321", "title": "Single-cell multiome tumor"}}}
 
-            with mock.patch("bioframe.watchers.geo._fetch_json", side_effect=fake_fetch_json):
-                with mock.patch("bioframe.watchers.geo._fetch_text", return_value=soft_text):
+            with mock.patch("c2g.watchers.geo._fetch_json", side_effect=fake_fetch_json):
+                with mock.patch("c2g.watchers.geo._fetch_text", return_value=soft_text):
                     result = run_curated_assets_monthly_release_config(config)
 
             self.assertEqual(result.status, "released")
@@ -1569,7 +1569,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            with mock.patch("bioframe.watchers.zenodo._fetch_json", return_value=record):
+            with mock.patch("c2g.watchers.zenodo._fetch_json", return_value=record):
                 result = run_curated_assets_monthly_release_config(config)
 
             self.assertEqual(result.status, "released")
@@ -1687,7 +1687,7 @@ class CuratedAssetsWatcherTest(unittest.TestCase):
                     return payloads["spatial"]
                 raise AssertionError(url)
 
-            with mock.patch("bioframe.watchers.zenodo._fetch_json", side_effect=fake_fetch):
+            with mock.patch("c2g.watchers.zenodo._fetch_json", side_effect=fake_fetch):
                 result = run_curated_assets_monthly_release_config(config)
 
             self.assertEqual(result.status, "released")

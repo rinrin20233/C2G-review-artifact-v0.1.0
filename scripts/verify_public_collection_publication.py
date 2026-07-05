@@ -80,7 +80,7 @@ def verify_publication_readiness(
 
     status = _status_from_gates(gates, errors)
     return {
-        "schema_version": "bioframe.public_collection_publication_readiness.v1",
+        "schema_version": "c2g.public_collection_publication_readiness.v1",
         "status": status,
         "created_at": _utc_now(),
         "release_dir": str(release_dir),

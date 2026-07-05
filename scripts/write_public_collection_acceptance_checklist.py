@@ -98,7 +98,7 @@ def build_checklist(release_dir: Path, *, source_strategy: Path | None = None) -
     ]
     status = "ready_for_curator_acceptance" if all(item["passed"] for item in gates.values()) else "not_ready"
     return {
-        "schema_version": "bioframe.public_collection_acceptance_checklist.v1",
+        "schema_version": "c2g.public_collection_acceptance_checklist.v1",
         "status": status,
         "created_at": _utc_now(),
         "release_dir": str(release_dir),

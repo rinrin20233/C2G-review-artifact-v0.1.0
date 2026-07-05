@@ -1,8 +1,8 @@
 import unittest
 
-from bioframe.h5ad import AnnDataLikeSummary, plan_h5ad_import
-from bioframe.interop import manifest_from_interop_plan
-from bioframe.manifest import validate_manifest
+from c2g.h5ad import AnnDataLikeSummary, plan_h5ad_import
+from c2g.interop import manifest_from_interop_plan
+from c2g.manifest import validate_manifest
 
 
 class InteropManifestTest(unittest.TestCase):

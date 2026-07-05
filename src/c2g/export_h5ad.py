@@ -1,4 +1,4 @@
-"""Export BioFrame analysis layouts back to h5ad."""
+"""Export C2G analysis layouts back to h5ad."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 import pickle
 from typing import Any
 
-from bioframe.matrix_store import read_csr_zarr_matrix
+from c2g.matrix_store import read_csr_zarr_matrix
 
 
 @dataclass(frozen=True)
@@ -35,7 +35,7 @@ def export_h5ad_analysis(
     """Export the materialized h5ad-compatible analysis view.
 
     This C2-alpha exporter covers the core h5ad contract currently materialized
-    by BioFrame: X, layers, obs, var, and categorical order. Objects that were
+    by C2G: X, layers, obs, var, and categorical order. Objects that were
     only planned in the source map but not physically materialized are not
     reconstructed here.
     """
@@ -189,9 +189,9 @@ def _read_indexed_frame(
     pd: Any,
 ) -> Any:
     frame = pd.read_parquet(path)
-    if "__bioframe_order" in frame.columns:
-        frame = frame.sort_values("__bioframe_order", kind="mergesort")
-        frame = frame.drop(columns=["__bioframe_order"])
+    if "__c2g_order" in frame.columns:
+        frame = frame.sort_values("__c2g_order", kind="mergesort")
+        frame = frame.drop(columns=["__c2g_order"])
     if id_column not in frame.columns:
         raise ValueError(f"{path} missing required id column {id_column!r}")
     frame = frame.set_index(id_column)

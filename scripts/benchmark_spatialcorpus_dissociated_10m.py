@@ -3,7 +3,7 @@
 
 The script deliberately excludes obvious spatial-technology files by filename
 unless they are explicitly included. It can run as a dry-run selector on a local
-directory of h5ad files, or execute BioFrame's e2e benchmark per selected file.
+directory of h5ad files, or execute C2G's e2e benchmark per selected file.
 """
 
 from __future__ import annotations
@@ -99,12 +99,12 @@ def benchmark_selected(args: argparse.Namespace, selected: list[dict[str, Any]])
     for index, record in enumerate(selected, start=1):
         source = Path(record["path"])
         dataset_id = f"spatialcorpus_dissociated_{index:03d}_{source.stem}".replace(" ", "_")
-        artifact_dir = output_root / f"{dataset_id}.bioframe"
+        artifact_dir = output_root / f"{dataset_id}.c2g"
         json_path = output_root / f"{dataset_id}.benchmark.json"
         command = [
             sys.executable,
             "-m",
-            "bioframe.cli",
+            "c2g.cli",
             "benchmark-e2e",
             str(source),
             str(artifact_dir),
@@ -181,11 +181,11 @@ def main() -> None:
     parser.add_argument("--input-dir", type=Path, required=True, help="Directory containing downloaded .h5ad files")
     parser.add_argument("--target-cells", type=int, default=10_000_000)
     parser.add_argument("--include-spatial", action="store_true", help="Disable filename-based spatial exclusion")
-    parser.add_argument("--dry-run", action="store_true", help="Only inspect/select files; do not run BioFrame")
+    parser.add_argument("--dry-run", action="store_true", help="Only inspect/select files; do not run C2G")
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--output-root", type=Path, default=Path("/private/tmp/bioframe_spatialcorpus_dissociated_10m"))
-    parser.add_argument("--output-json", type=Path, default=Path("/private/tmp/bioframe_spatialcorpus_dissociated_10m_summary.json"))
-    parser.add_argument("--output-md", type=Path, default=Path("/private/tmp/bioframe_spatialcorpus_dissociated_10m_summary.md"))
+    parser.add_argument("--output-root", type=Path, default=Path("/private/tmp/c2g_spatialcorpus_dissociated_10m"))
+    parser.add_argument("--output-json", type=Path, default=Path("/private/tmp/c2g_spatialcorpus_dissociated_10m_summary.json"))
+    parser.add_argument("--output-md", type=Path, default=Path("/private/tmp/c2g_spatialcorpus_dissociated_10m_summary.md"))
     parser.add_argument("--delivery-profile", choices=["minimal", "analysis", "training", "full"], default="analysis")
     parser.add_argument("--metadata-index", choices=["point", "online"], default="online")
     parser.add_argument("--feature-count", type=int, default=32)

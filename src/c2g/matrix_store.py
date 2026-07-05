@@ -65,7 +65,7 @@ def write_csr_zarr(
     group = zarr.open_group(str(path), mode="w")
     group.attrs.update(
         {
-            "bioframe_matrix_format": "csr_zarr_v2",
+            "c2g_matrix_format": "csr_zarr_v2",
             "shape": [int(csr.shape[0]), int(csr.shape[1])],
             "nnz": int(csr.nnz),
             "chunk_policy": chunk_policy,
@@ -100,7 +100,7 @@ def write_h5ad_csr_zarr(
     copy_chunk_nnz: int = 8_000_000,
     index_dtype: str = "int32",
 ) -> None:
-    """Stream an h5ad CSR group into BioFrame CSR Zarr without materializing scipy CSR."""
+    """Stream an h5ad CSR group into C2G CSR Zarr without materializing scipy CSR."""
 
     import h5py
     import numpy as np
@@ -136,7 +136,7 @@ def write_h5ad_csr_zarr(
         group = zarr.open_group(str(path), mode="w")
         group.attrs.update(
             {
-                "bioframe_matrix_format": "csr_zarr_v2",
+                "c2g_matrix_format": "csr_zarr_v2",
                 "shape": [int(shape[0]), int(shape[1])],
                 "nnz": nnz,
                 "chunk_policy": chunk_policy,
@@ -189,7 +189,7 @@ def write_csc_zarr(
     group = zarr.open_group(str(path), mode="w")
     group.attrs.update(
         {
-            "bioframe_matrix_format": "csc_zarr_v2",
+            "c2g_matrix_format": "csc_zarr_v2",
             "shape": [int(csc.shape[0]), int(csc.shape[1])],
             "nnz": int(csc.nnz),
             "chunk_policy": chunk_policy,
@@ -250,7 +250,7 @@ def write_csc_zarr_from_csr_zarr(
 
     created_temp_root = False
     if temp_dir is None:
-        temp_root = Path(tempfile.mkdtemp(prefix="bioframe_csc_partitions_"))
+        temp_root = Path(tempfile.mkdtemp(prefix="c2g_csc_partitions_"))
         created_temp_root = True
     else:
         temp_root = Path(temp_dir)
@@ -313,7 +313,7 @@ def write_csc_zarr_from_csr_zarr(
         csc = zarr.open_group(str(csc_path), mode="w")
         csc.attrs.update(
             {
-                "bioframe_matrix_format": "csc_zarr_v2",
+                "c2g_matrix_format": "csc_zarr_v2",
                 "shape": [n_rows, n_cols],
                 "nnz": nnz,
                 "chunk_policy": chunk_policy,

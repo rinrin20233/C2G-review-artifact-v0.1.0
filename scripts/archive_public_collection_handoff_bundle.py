@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Archive a BioFrame public collection handoff directory into a portable tar.gz."""
+"""Archive a C2G public collection handoff directory into a portable tar.gz."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def build_handoff_archive(*, handoff_dir: Path, archive_path: Path) -> dict[str,
         for path in files
     ]
     return {
-        "schema_version": "bioframe.public_collection_handoff_archive.v1",
+        "schema_version": "c2g.public_collection_handoff_archive.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "handoff_dir": str(handoff_dir),

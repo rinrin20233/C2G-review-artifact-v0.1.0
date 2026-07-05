@@ -168,7 +168,7 @@ def prepare_publication(
         and readiness.get("status") == "ready_for_deposition"
     ) else "failed"
     return {
-        "schema_version": "bioframe.public_collection_publication_prepare_report.v1",
+        "schema_version": "c2g.public_collection_publication_prepare_report.v1",
         "status": status,
         "release_dir": str(release_dir),
         "output_dir": str(output_dir),

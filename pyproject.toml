@@ -32,13 +32,11 @@ dev = [
 ]
 
 [project.scripts]
-c2g = "bioframe.cli:main"
-c2g-webapp = "bioframe.webapp:main"
-bioframe = "bioframe.cli:main"
-bioframe-webapp = "bioframe.webapp:main"
+c2g = "c2g.cli:main"
+c2g-webapp = "c2g.webapp:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/bioframe"]
+packages = ["src/c2g"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

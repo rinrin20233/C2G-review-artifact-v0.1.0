@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build a final handoff bundle for a BioFrame public collection release."""
+"""Build a final handoff bundle for a C2G public collection release."""
 
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ def build_handoff_bundle(
     )
 
     return {
-        "schema_version": "bioframe.public_collection_handoff_manifest.v1",
+        "schema_version": "c2g.public_collection_handoff_manifest.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "release_version": release_version,
@@ -155,7 +155,7 @@ def verify_handoff_bundle(handoff_manifest: Path) -> dict[str, Any]:
         if summary.get("release_history_status") == "ok" and summary.get("release_history_entries") in {None, 0}:
             errors.append("release history has no timeline entries")
     return {
-        "schema_version": "bioframe.public_collection_handoff_verification.v1",
+        "schema_version": "c2g.public_collection_handoff_verification.v1",
         "status": "ok" if not errors else "failed",
         "created_at": _utc_now(),
         "handoff_manifest": str(handoff_manifest),

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from bioframe.datasetops import (
+from c2g.datasetops import (
     audit_release,
     assemble_monthly_layered_catalog,
     build_release_candidate,
@@ -730,7 +730,7 @@ class DatasetOpsTest(unittest.TestCase):
                             {
                                 "collection_id": "local_cc_collection",
                                 "title": "Local CC Collection",
-                                "provider": "BioFrame fixtures",
+                                "provider": "C2G fixtures",
                                 "landing_page": "https://example.org/local",
                                 "license": "CC-BY-4.0",
                                 "redistributable": True,
@@ -862,7 +862,7 @@ class DatasetOpsTest(unittest.TestCase):
                             {
                                 "collection_id": "orchestrated_collection",
                                 "title": "Orchestrated Collection",
-                                "provider": "BioFrame fixtures",
+                                "provider": "C2G fixtures",
                                 "landing_page": "https://example.org/orchestrated",
                                 "license": "CC0-1.0",
                                 "redistributable": True,
@@ -943,7 +943,7 @@ class DatasetOpsTest(unittest.TestCase):
             self.assertTrue((release_dir / "redistribution_evidence.jsonl").exists())
             self.assertTrue((release_dir / "bundle_manifest.json").exists())
             readme = (release_dir / "README.md").read_text(encoding="utf-8")
-            self.assertIn("BioFrame Public Collection 2026.06-orchestrated", readme)
+            self.assertIn("C2G Public Collection 2026.06-orchestrated", readme)
             self.assertIn("Materialized datasets", readme)
             self.assertIn("reproducibility_recipe.json", readme)
             self.assertIn("collections.tsv", readme)
@@ -968,7 +968,7 @@ class DatasetOpsTest(unittest.TestCase):
             self.assertNotIn('"local_path"', json.dumps(source_catalog_artifact))
             self.assertIn("local_path_redacted", json.dumps(source_catalog_artifact))
             recipe = json.loads((release_dir / "reproducibility_recipe.json").read_text(encoding="utf-8"))
-            self.assertEqual(recipe["schema_version"], "bioframe.public_collection_reproducibility_recipe.v1")
+            self.assertEqual(recipe["schema_version"], "c2g.public_collection_reproducibility_recipe.v1")
             self.assertEqual(recipe["release_version"], "2026.06-orchestrated")
             self.assertTrue(recipe["release_requirements"]["local_paths_redacted"])
             self.assertIn("artifact_publication_boundary", recipe)
@@ -978,7 +978,7 @@ class DatasetOpsTest(unittest.TestCase):
             self.assertTrue(any(item["path"].endswith("source_catalog.json") for item in recipe["provenance_artifacts"]))
             citation = (release_dir / "CITATION.cff").read_text(encoding="utf-8")
             self.assertIn("cff-version: 1.2.0", citation)
-            self.assertIn('title: "BioFrame Public Collection 2026.06-orchestrated"', citation)
+            self.assertIn('title: "C2G Public Collection 2026.06-orchestrated"', citation)
             self.assertIn("1 materialized datasets", citation)
             with (release_dir / "datasets.tsv").open("r", encoding="utf-8", newline="") as handle:
                 rows = list(csv.DictReader(handle, delimiter="\t"))
@@ -1251,7 +1251,7 @@ class DatasetOpsTest(unittest.TestCase):
                             {
                                 "collection_id": "remote_cc_collection",
                                 "title": "Remote CC Collection",
-                                "provider": "BioFrame fixtures",
+                                "provider": "C2G fixtures",
                                 "landing_page": "https://example.org/remote",
                                 "license": "CC-BY-4.0",
                                 "redistributable": True,
@@ -1372,7 +1372,7 @@ class DatasetOpsTest(unittest.TestCase):
                             {
                                 "collection_id": "spatial_fixture_collection",
                                 "title": "Spatial Fixture Collection",
-                                "provider": "BioFrame fixtures",
+                                "provider": "C2G fixtures",
                                 "landing_page": "https://example.org/spatial",
                                 "license": "CC0-1.0",
                                 "redistributable": True,

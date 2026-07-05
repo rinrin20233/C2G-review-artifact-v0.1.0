@@ -5,9 +5,9 @@ import json
 
 import numpy as np
 
-from bioframe.matrix_store import write_csr_zarr
-from bioframe.training_shards import _planned_row_groups, _shard_worker, audit_training_shards
-from bioframe.training_shards import write_rna_training_shards
+from c2g.matrix_store import write_csr_zarr
+from c2g.training_shards import _planned_row_groups, _shard_worker, audit_training_shards
+from c2g.training_shards import write_rna_training_shards
 
 
 class TrainingShardSamplingTest(unittest.TestCase):
@@ -269,7 +269,7 @@ class TrainingShardSamplingTest(unittest.TestCase):
                 pd.DataFrame(
                     {
                         "obs_id": [f"cell_{shard_id}_{i}" for i in range(2)],
-                        "__bioframe_order": [shard_id * 2, shard_id * 2 + 1],
+                        "__c2g_order": [shard_id * 2, shard_id * 2 + 1],
                         "cell_type": labels,
                     }
                 ).to_parquet(shard_dir / "sample_metadata.parquet", index=False)
@@ -312,7 +312,7 @@ class TrainingShardSamplingTest(unittest.TestCase):
             pd.DataFrame(
                 {
                     "obs_id": [f"cell_{index}" for index in range(8)],
-                    "__bioframe_order": list(range(8)),
+                    "__c2g_order": list(range(8)),
                     "donor_id": ["d1", "d1", "d2", "d2", "d3", "d3", "d4", "d4"],
                     "cell_type": ["T", "B", "T", "B", "T", "B", "T", "B"],
                 }

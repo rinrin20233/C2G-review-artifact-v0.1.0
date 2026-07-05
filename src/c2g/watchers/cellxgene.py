@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bioframe.datasetops import build_layered_catalog, validate_layered_catalog_file
+from c2g.datasetops import build_layered_catalog, validate_layered_catalog_file
 
 
 CELLXGENE_URL = "https://cellxgene.cziscience.com/"
@@ -263,7 +263,7 @@ def _collection_record() -> dict[str, Any]:
 
 
 def _fetch_json(url: str) -> Any:
-    request = urllib.request.Request(url, headers={"User-Agent": "bioframe-datasetops/0.1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "c2g-datasetops/0.1"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.loads(response.read().decode("utf-8"))
 

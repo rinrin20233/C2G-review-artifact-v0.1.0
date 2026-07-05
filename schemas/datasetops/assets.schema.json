@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bioframe.dev/schemas/datasetops/assets.schema.json",
-  "title": "BioFrame DatasetOps Asset v0",
+  "$id": "https://c2g.dev/schemas/datasetops/assets.schema.json",
+  "title": "C2G DatasetOps Asset v0",
   "type": "object",
   "required": ["asset_id", "dataset_id", "asset_type", "asset_format"],
   "properties": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build a public registry from published BioFrame collection records."""
+"""Build a public registry from published C2G collection records."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def build_registry(record_paths: list[Path]) -> dict[str, Any]:
     records.sort(key=lambda item: (str(item.get("published_at") or ""), str(item.get("release_version") or "")))
     latest = records[-1]
     return {
-        "schema_version": "bioframe.public_collection_registry.v1",
+        "schema_version": "c2g.public_collection_registry.v1",
         "status": "ok",
         "created_at": _utc_now(),
         "latest_release_version": latest.get("release_version"),
@@ -55,7 +55,7 @@ def build_registry(record_paths: list[Path]) -> dict[str, Any]:
 
 def render_markdown(registry: dict[str, Any]) -> str:
     lines = [
-        "# BioFrame Public Collection Registry",
+        "# C2G Public Collection Registry",
         "",
         f"- Status: `{registry.get('status')}`",
         f"- Latest release: `{registry.get('latest_release_version')}`",

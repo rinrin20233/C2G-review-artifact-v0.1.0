@@ -1,4 +1,4 @@
-"""Lifecycle operations for BioFrame physical profiles."""
+"""Lifecycle operations for C2G physical profiles."""
 
 from __future__ import annotations
 
@@ -8,16 +8,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bioframe.manifest import validate_manifest
-from bioframe.materialize import _safe_name, _write_hierarchical_metadata, _write_indexed_frame, _write_point_lookup_sqlite
-from bioframe.matrix_store import (
+from c2g.manifest import validate_manifest
+from c2g.materialize import _safe_name, _write_hierarchical_metadata, _write_indexed_frame, _write_point_lookup_sqlite
+from c2g.matrix_store import (
     read_csr_zarr_matrix,
     read_matrix_zarr_attrs,
     write_csc_zarr,
     write_csc_zarr_from_csr_zarr,
     write_h5ad_csr_zarr,
 )
-from bioframe.training_shards import write_rna_training_shards
+from c2g.training_shards import write_rna_training_shards
 
 
 ANALYSIS_DERIVED_LAYOUT_IDS = {
@@ -62,7 +62,7 @@ def optimize_profile(
     test_fraction: float = 0.0,
     split_seed: int = 1,
 ) -> LifecycleResult:
-    """Materialize optional derived layouts for a BioFrame dataset."""
+    """Materialize optional derived layouts for a C2G dataset."""
 
     manifest = _read_manifest(manifest_path)
     root = manifest_path.parent
@@ -127,7 +127,7 @@ def _derive_analysis_profile(
     row_group_size: int,
     metadata_index: str,
 ) -> dict[str, Any]:
-    """Build analysis accelerators from the existing lossless BioFrame core."""
+    """Build analysis accelerators from the existing lossless C2G core."""
 
     try:
         import pandas as pd

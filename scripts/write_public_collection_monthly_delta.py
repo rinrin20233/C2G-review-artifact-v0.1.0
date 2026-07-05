@@ -115,7 +115,7 @@ def _previous_release_path(artifact: dict[str, Any]) -> str | None:
 def _first_release_artifact(current_release_dir: Path) -> dict[str, Any]:
     summary = _read_json(current_release_dir / "release_summary.json")
     return {
-        "schema_version": "bioframe.public_collection_monthly_delta.v1",
+        "schema_version": "c2g.public_collection_monthly_delta.v1",
         "status": "first_release",
         "created_at": _utc_now(),
         "previous_release": None,

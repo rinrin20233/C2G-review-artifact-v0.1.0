@@ -13,17 +13,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from bioframe.datasetops import (
+from c2g.datasetops import (
     DatasetOpsResult,
     build_layered_catalog,
     run_layered_monthly_release,
     update_release_index,
     validate_layered_catalog_file,
 )
-from bioframe.watchers.cellxgene import export_cellxgene_discover_api_manifest, watch_cellxgene_offline
-from bioframe.watchers.geo import export_geo_search_manifest, export_geo_series_manifest, watch_geo_offline
-from bioframe.watchers.htan import watch_htan_offline
-from bioframe.watchers.zenodo import export_zenodo_records_manifest, export_zenodo_search_manifest
+from c2g.watchers.cellxgene import export_cellxgene_discover_api_manifest, watch_cellxgene_offline
+from c2g.watchers.geo import export_geo_search_manifest, export_geo_series_manifest, watch_geo_offline
+from c2g.watchers.htan import watch_htan_offline
+from c2g.watchers.zenodo import export_zenodo_records_manifest, export_zenodo_search_manifest
 
 
 @dataclass(frozen=True)
@@ -847,7 +847,7 @@ def _monthly_run_summary(
     audit_report_path = final.get("path") if isinstance(final, dict) else None
     release_dir = _release_dir_from_payload(payload)
     summary: dict[str, Any] = {
-        "schema_version": "bioframe.monthly_run_summary.v1",
+        "schema_version": "c2g.monthly_run_summary.v1",
         "created_at": _utc_now(),
         "status": result.status,
         "month": month,
@@ -950,7 +950,7 @@ def _materialization_plan(
         if str(row.get("source_materialization_status") or "").startswith("local_missing")
     ]
     return {
-        "schema_version": "bioframe.public_collection_materialization_plan.v1",
+        "schema_version": "c2g.public_collection_materialization_plan.v1",
         "created_at": _utc_now(),
         "config": str(config_path),
         "root": str(root),

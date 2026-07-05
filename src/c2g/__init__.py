@@ -1,7 +1,7 @@
 """Anonymous Authors prototype package."""
 
-from bioframe.dataset import Dataset, open_dataset
-from bioframe.manifest import Manifest, validate_manifest
+from c2g.dataset import Dataset, open_dataset
+from c2g.manifest import Manifest, validate_manifest
 
 open = open_dataset
 

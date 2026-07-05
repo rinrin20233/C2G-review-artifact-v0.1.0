@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${1:-/private/tmp/bioframe_spatial_h5ad_seed_collection}"
+ROOT="${1:-/private/tmp/c2g_spatial_h5ad_seed_collection}"
 MONTH="${2:-2026-06}"
 VERSION="${3:-2026.06-spatial-h5ad-seed}"
 MAX_DOWNLOAD_BYTES="${MAX_DOWNLOAD_BYTES:-20000000000}"
@@ -101,14 +101,14 @@ asset_id,dataset_id,sample_id,asset_type,asset_format,local_path,source_url,sour
 ${SPATIAL_DATASET_ID}_h5ad,$SPATIAL_DATASET_ID,${SPATIAL_DATASET_ID}_sample,h5ad,h5ad,$SPATIAL_H5AD,$SPATIAL_SOURCE_URL,$SPATIAL_DOWNLOAD_PAGE,$SHA256,sha256,$BYTES,open,false,$SPATIAL_LICENSE,true,$SPATIAL_LICENSE_URL,$SPATIAL_TERMS_URL,true,Spatial h5ad with obsm/spatial coordinates.
 CSV
 
-PYTHONPATH=src .venv/bin/python -m bioframe.cli datasets-build-layered-catalog \
+PYTHONPATH=src .venv/bin/python -m c2g.cli datasets-build-layered-catalog \
   "$ROOT/watchers/spatial_h5ad/layered_catalog.json" \
   --collections "$ROOT/watchers/spatial_h5ad/collections.spatial_h5ad.csv" \
   --datasets "$ROOT/watchers/spatial_h5ad/datasets.spatial_h5ad.csv" \
   --samples "$ROOT/watchers/spatial_h5ad/samples.spatial_h5ad.csv" \
   --assets "$ROOT/watchers/spatial_h5ad/assets.spatial_h5ad.csv"
 
-PYTHONPATH=src .venv/bin/python -m bioframe.cli datasets-run-layered-monthly-release \
+PYTHONPATH=src .venv/bin/python -m c2g.cli datasets-run-layered-monthly-release \
   "$ROOT/datasetops" \
   --month "$MONTH" \
   --version "$VERSION" \

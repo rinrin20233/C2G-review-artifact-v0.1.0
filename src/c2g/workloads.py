@@ -1,4 +1,4 @@
-"""Benchmark workload definitions for the BioFrame pressure test."""
+"""Benchmark workload definitions for the C2G pressure test."""
 
 from __future__ import annotations
 
